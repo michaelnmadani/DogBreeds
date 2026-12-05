@@ -58,7 +58,7 @@ scripts/              Build for the native apps; icon/splash renderers
 android/, ios/        Capacitor native projects
 ```
 
-There's no build step for the website: GitHub Pages serves the repo root as-is.
+There's no build step for GitHub Pages: it serves the repo root as-is. `npm run build` copies the web app into `www/`, which is what the native apps bundle and what Vercel publishes (`vercel.json`).
 
 ## Running and testing locally
 

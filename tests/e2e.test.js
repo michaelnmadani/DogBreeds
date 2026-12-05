@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const ROOT = path.join(__dirname, '..');
+// E2E_ROOT=www tests the built output (what Vercel and the native apps ship)
+const ROOT = path.resolve(__dirname, '..', process.env.E2E_ROOT || '.');
 const BASE_PATH = '/DogBreeds/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

@@ -24,6 +24,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:e2e
+      - name: Browser tests against the built www/ (what Vercel and the apps ship)
+        run: npm run build && E2E_ROOT=www npm run test:e2e
 
   android:
     needs: test
