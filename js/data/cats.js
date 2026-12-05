@@ -3,6 +3,7 @@
    Questions and breed data. Each breed scores 0–3 for every answer;
    the engine (js/engine.js) sums the weights for the chosen answers.
    An option's minWeight rules out breeds scoring below it (allergies).
+   Option icons are names from the icon set in js/art.js.
    ============================================================ */
 
 (function (root) {
@@ -35,10 +36,10 @@
         text: 'How much time can you spend playing with your cat each day?',
         layout: 'cols-2',
         options: [
-          { value: 'low', icon: '🛋️', label: 'A little', desc: 'Under 15 min — a cat that mostly lounges' },
-          { value: 'medium', icon: '🧶', label: 'Some', desc: '15–30 min of wand toys and games' },
-          { value: 'high', icon: '🐁', label: 'Plenty', desc: '30–60 min of interactive play' },
-          { value: 'very', icon: '🧗', label: 'Lots', desc: 'Cat trees, puzzle feeders, even harness walks' },
+          { value: 'low', icon: 'sofa', label: 'A little', desc: 'Under 15 min — a cat that mostly lounges' },
+          { value: 'medium', icon: 'yarn', label: 'Some', desc: '15–30 min of wand toys and games' },
+          { value: 'high', icon: 'mouse', label: 'Plenty', desc: '30–60 min of interactive play' },
+          { value: 'very', icon: 'cat-tree', label: 'Lots', desc: 'Cat trees, puzzle feeders, even harness walks' },
         ],
       },
       {
@@ -47,10 +48,10 @@
         text: 'What does your home look like?',
         layout: 'cols-2',
         options: [
-          { value: 'small_apt', icon: '🏢', label: 'Small apartment', desc: 'Studio or compact flat' },
-          { value: 'apt', icon: '🏙️', label: 'Roomy apartment', desc: 'Space for cat trees and window perches' },
-          { value: 'house', icon: '🏡', label: 'House', desc: 'Multiple rooms and stairs to explore' },
-          { value: 'outdoor', icon: '🌳', label: 'House + catio', desc: 'Safe enclosed outdoor space or garden' },
+          { value: 'small_apt', icon: 'building', label: 'Small apartment', desc: 'Studio or compact flat' },
+          { value: 'apt', icon: 'window', label: 'Roomy apartment', desc: 'Space for cat trees and window perches' },
+          { value: 'house', icon: 'house', label: 'House', desc: 'Multiple rooms and stairs to explore' },
+          { value: 'outdoor', icon: 'garden', label: 'House + catio', desc: 'Safe enclosed outdoor space or garden' },
         ],
       },
       {
@@ -59,9 +60,9 @@
         text: 'Do you have children at home?',
         layout: '',
         options: [
-          { value: 'none', icon: '🧑', label: 'No children', desc: 'Adults only household' },
-          { value: 'young', icon: '👶', label: 'Young children (< 8)', desc: 'Toddlers or young kids' },
-          { value: 'older', icon: '🧒', label: 'Older children (8+)', desc: 'School-age or teens' },
+          { value: 'none', icon: 'adult', label: 'No children', desc: 'Adults only household' },
+          { value: 'young', icon: 'bottle', label: 'Young children (< 8)', desc: 'Toddlers or young kids' },
+          { value: 'older', icon: 'backpack', label: 'Older children (8+)', desc: 'School-age or teens' },
         ],
       },
       {
@@ -70,10 +71,10 @@
         text: 'Do you have other pets?',
         layout: 'cols-2',
         options: [
-          { value: 'none', icon: '🚫', label: 'No other pets', desc: 'The cat will be solo' },
-          { value: 'dogs', icon: '🐕', label: 'Dogs', desc: 'Dog(s) in the house' },
-          { value: 'cats', icon: '🐈', label: 'Other cats', desc: 'Already have a cat' },
-          { value: 'both', icon: '🐾', label: 'Dogs & cats', desc: 'A full house!' },
+          { value: 'none', icon: 'bowl', label: 'No other pets', desc: 'The cat will be solo' },
+          { value: 'dogs', icon: 'dog', label: 'Dogs', desc: 'Dog(s) in the house' },
+          { value: 'cats', icon: 'cat', label: 'Other cats', desc: 'Already have a cat' },
+          { value: 'both', icon: 'both', label: 'Dogs & cats', desc: 'A full house!' },
         ],
       },
       {
@@ -82,10 +83,10 @@
         text: 'How many hours will the cat be alone each day?',
         layout: 'cols-2',
         options: [
-          { value: 'rarely', icon: '🏠', label: 'Rarely', desc: 'Almost always home' },
-          { value: 'few', icon: '⏱️', label: '2–4 hours', desc: 'Part of the day' },
-          { value: 'half', icon: '🕐', label: '4–8 hours', desc: 'Full work day' },
-          { value: 'long', icon: '🕗', label: '8+ hours', desc: 'Long hours or frequent travel' },
+          { value: 'rarely', icon: 'home-heart', label: 'Rarely', desc: 'Almost always home' },
+          { value: 'few', icon: 'clock-1', label: '2–4 hours', desc: 'Part of the day' },
+          { value: 'half', icon: 'clock-2', label: '4–8 hours', desc: 'Full work day' },
+          { value: 'long', icon: 'clock-3', label: '8+ hours', desc: 'Long hours or frequent travel' },
         ],
       },
       {
@@ -94,10 +95,10 @@
         text: 'What kind of cat personality appeals to you most?',
         layout: 'cols-2',
         options: [
-          { value: 'lap', icon: '🤗', label: 'Lap cat', desc: 'Loves cuddles and being held' },
-          { value: 'companion', icon: '👣', label: 'Devoted shadow', desc: 'Follows you from room to room' },
-          { value: 'independent', icon: '🦁', label: 'Independent', desc: 'Affectionate on their own terms' },
-          { value: 'playful', icon: '🎾', label: 'Playful entertainer', desc: 'Curious, active and mischievous' },
+          { value: 'lap', icon: 'hearts', label: 'Lap cat', desc: 'Loves cuddles and being held' },
+          { value: 'companion', icon: 'paws', label: 'Devoted shadow', desc: 'Follows you from room to room' },
+          { value: 'independent', icon: 'crown', label: 'Independent', desc: 'Affectionate on their own terms' },
+          { value: 'playful', icon: 'wand', label: 'Playful entertainer', desc: 'Curious, active and mischievous' },
         ],
       },
       {
@@ -106,9 +107,9 @@
         text: 'How chatty would you like your cat to be?',
         layout: '',
         options: [
-          { value: 'quiet', icon: '🤫', label: 'Quiet', desc: 'Soft purrs, the odd meow' },
-          { value: 'some', icon: '💬', label: 'Some chatter', desc: 'Trills and chirps are welcome' },
-          { value: 'chatty', icon: '🗣️', label: 'Very chatty', desc: 'I want a cat that talks back' },
+          { value: 'quiet', icon: 'chat-1', label: 'Quiet', desc: 'Soft purrs, the odd meow' },
+          { value: 'some', icon: 'chat-2', label: 'Some chatter', desc: 'Trills and chirps are welcome' },
+          { value: 'chatty', icon: 'chat-3', label: 'Very chatty', desc: 'I want a cat that talks back' },
         ],
       },
       {
@@ -117,10 +118,10 @@
         text: 'What size cat do you prefer?',
         layout: 'cols-2',
         options: [
-          { value: 'small', icon: '🐱', label: 'Small', desc: 'Under 4 kg (9 lb)' },
-          { value: 'medium', icon: '🐈', label: 'Medium', desc: '4–6 kg (9–13 lb)' },
-          { value: 'large', icon: '🦁', label: 'Large', desc: '6 kg+ (13 lb+)' },
-          { value: 'any', icon: '✨', label: 'No preference', desc: 'Open to any size' },
+          { value: 'small', icon: 'cat-s', label: 'Small', desc: 'Under 4 kg (9 lb)' },
+          { value: 'medium', icon: 'cat-m', label: 'Medium', desc: '4–6 kg (9–13 lb)' },
+          { value: 'large', icon: 'cat-l', label: 'Large', desc: '6 kg+ (13 lb+)' },
+          { value: 'any', icon: 'sparkle', label: 'No preference', desc: 'Open to any size' },
         ],
       },
       {
@@ -129,9 +130,9 @@
         text: 'How do you feel about cat hair and allergies?',
         layout: '',
         options: [
-          { value: 'fine', icon: '😄', label: 'Fur is fine', desc: 'No allergies — fluff welcome' },
-          { value: 'low_shed', icon: '🧹', label: 'Prefer low shedding', desc: 'Less hair on the sofa, please' },
-          { value: 'allergy', icon: '🤧', label: 'Allergies in the home', desc: 'Only show breeds often suggested for allergy sufferers', minWeight: 2 },
+          { value: 'fine', icon: 'face-happy', label: 'Fur is fine', desc: 'No allergies — fluff welcome' },
+          { value: 'low_shed', icon: 'roller', label: 'Prefer low shedding', desc: 'Less hair on the sofa, please' },
+          { value: 'allergy', icon: 'tissue', label: 'Allergies in the home', desc: 'Only show breeds often suggested for allergy sufferers', minWeight: 2 },
         ],
       },
       {
@@ -140,9 +141,9 @@
         text: 'How much grooming effort are you willing to put in?',
         layout: '',
         options: [
-          { value: 'low', icon: '✂️', label: 'Minimal', desc: 'A quick brush now and then' },
-          { value: 'medium', icon: '🪮', label: 'Moderate', desc: 'Brushing a couple of times a week' },
-          { value: 'high', icon: '🛁', label: 'High', desc: 'Daily combing or regular baths are fine' },
+          { value: 'low', icon: 'comb', label: 'Minimal', desc: 'A quick brush now and then' },
+          { value: 'medium', icon: 'brush', label: 'Moderate', desc: 'Brushing a couple of times a week' },
+          { value: 'high', icon: 'bath', label: 'High', desc: 'Daily combing or regular baths are fine' },
         ],
       },
       {
@@ -151,9 +152,9 @@
         text: 'What is your experience level with cats?',
         layout: '',
         options: [
-          { value: 'first', icon: '🌱', label: 'First-time owner', desc: 'Never owned a cat before' },
-          { value: 'some', icon: '📖', label: 'Some experience', desc: 'Had cats growing up or in the past' },
-          { value: 'expert', icon: '🏅', label: 'Very experienced', desc: 'Comfortable with demanding breeds' },
+          { value: 'first', icon: 'sprout', label: 'First-time owner', desc: 'Never owned a cat before' },
+          { value: 'some', icon: 'book', label: 'Some experience', desc: 'Had cats growing up or in the past' },
+          { value: 'expert', icon: 'medal', label: 'Very experienced', desc: 'Comfortable with demanding breeds' },
         ],
       },
       {
@@ -162,9 +163,9 @@
         text: 'How lively is your household?',
         layout: '',
         options: [
-          { value: 'quiet', icon: '🕯️', label: 'Calm and quiet', desc: 'Predictable routine, few visitors' },
-          { value: 'occasional', icon: '☕', label: 'Some comings & goings', desc: 'Visitors now and then' },
-          { value: 'lively', icon: '🎉', label: 'Busy and bustling', desc: 'Lots of noise, guests and activity' },
+          { value: 'quiet', icon: 'candle', label: 'Calm and quiet', desc: 'Predictable routine, few visitors' },
+          { value: 'occasional', icon: 'cup', label: 'Some comings & goings', desc: 'Visitors now and then' },
+          { value: 'lively', icon: 'balloons', label: 'Busy and bustling', desc: 'Lots of noise, guests and activity' },
         ],
       },
     ],

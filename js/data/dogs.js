@@ -3,6 +3,7 @@
    Questions and breed data. Each breed scores 0–3 for every answer;
    the engine (js/engine.js) sums the weights for the chosen answers.
    An option's minWeight rules out breeds scoring below it (allergies).
+   Option icons are names from the icon set in js/art.js.
    ============================================================ */
 
 (function (root) {
@@ -34,10 +35,10 @@
         text: 'How much exercise can you provide each day?',
         layout: 'cols-2',
         options: [
-          { value: 'low', icon: '🛋️', label: 'Very little', desc: 'Short walks, mostly indoor' },
-          { value: 'medium', icon: '🚶', label: 'Moderate', desc: '30–60 min walks daily' },
-          { value: 'high', icon: '🏃', label: 'Active', desc: '1–2 hours of activity' },
-          { value: 'very', icon: '🏔️', label: 'Very active', desc: 'Running, hiking, sports' },
+          { value: 'low', icon: 'sofa', label: 'Very little', desc: 'Short walks, mostly indoor' },
+          { value: 'medium', icon: 'walk', label: 'Moderate', desc: '30–60 min walks daily' },
+          { value: 'high', icon: 'run', label: 'Active', desc: '1–2 hours of activity' },
+          { value: 'very', icon: 'mountain', label: 'Very active', desc: 'Running, hiking, sports' },
         ],
       },
       {
@@ -46,10 +47,10 @@
         text: 'What does your living space look like?',
         layout: 'cols-2',
         options: [
-          { value: 'apartment', icon: '🏢', label: 'Small apartment', desc: 'No outdoor space' },
-          { value: 'apartment_access', icon: '🏙️', label: 'Apartment + park', desc: 'Easy access to outdoors' },
-          { value: 'house_small', icon: '🏡', label: 'House, small yard', desc: 'Some outdoor space' },
-          { value: 'house_large', icon: '🌳', label: 'House, large yard', desc: 'Plenty of room to roam' },
+          { value: 'apartment', icon: 'building', label: 'Small apartment', desc: 'No outdoor space' },
+          { value: 'apartment_access', icon: 'building-tree', label: 'Apartment + park', desc: 'Easy access to outdoors' },
+          { value: 'house_small', icon: 'house', label: 'House, small yard', desc: 'Some outdoor space' },
+          { value: 'house_large', icon: 'garden', label: 'House, large yard', desc: 'Plenty of room to roam' },
         ],
       },
       {
@@ -58,9 +59,9 @@
         text: 'Do you have children at home?',
         layout: '',
         options: [
-          { value: 'none', icon: '🧑', label: 'No children', desc: 'Adults only household' },
-          { value: 'young', icon: '👶', label: 'Young children (< 8)', desc: 'Toddlers or young kids' },
-          { value: 'older', icon: '🧒', label: 'Older children (8+)', desc: 'School-age or teens' },
+          { value: 'none', icon: 'adult', label: 'No children', desc: 'Adults only household' },
+          { value: 'young', icon: 'bottle', label: 'Young children (< 8)', desc: 'Toddlers or young kids' },
+          { value: 'older', icon: 'backpack', label: 'Older children (8+)', desc: 'School-age or teens' },
         ],
       },
       {
@@ -69,10 +70,10 @@
         text: 'Do you have other pets?',
         layout: 'cols-2',
         options: [
-          { value: 'none', icon: '🚫', label: 'No other pets', desc: 'The dog will be solo' },
-          { value: 'dogs', icon: '🐕', label: 'Other dogs', desc: 'Already have a dog' },
-          { value: 'cats', icon: '🐈', label: 'Cats', desc: 'Cat(s) in the house' },
-          { value: 'both', icon: '🐾', label: 'Dogs & cats', desc: 'A full house!' },
+          { value: 'none', icon: 'bowl', label: 'No other pets', desc: 'The dog will be solo' },
+          { value: 'dogs', icon: 'dog', label: 'Other dogs', desc: 'Already have a dog' },
+          { value: 'cats', icon: 'cat', label: 'Cats', desc: 'Cat(s) in the house' },
+          { value: 'both', icon: 'both', label: 'Dogs & cats', desc: 'A full house!' },
         ],
       },
       {
@@ -81,10 +82,10 @@
         text: 'How many hours will the dog be alone each day?',
         layout: 'cols-2',
         options: [
-          { value: 'rarely', icon: '🏠', label: 'Rarely', desc: 'Almost always home' },
-          { value: 'few', icon: '⏱️', label: '2–4 hours', desc: 'Part of the day' },
-          { value: 'half', icon: '🕐', label: '4–8 hours', desc: 'Full work day' },
-          { value: 'long', icon: '🕗', label: '8+ hours', desc: 'Long working hours' },
+          { value: 'rarely', icon: 'home-heart', label: 'Rarely', desc: 'Almost always home' },
+          { value: 'few', icon: 'clock-1', label: '2–4 hours', desc: 'Part of the day' },
+          { value: 'half', icon: 'clock-2', label: '4–8 hours', desc: 'Full work day' },
+          { value: 'long', icon: 'clock-3', label: '8+ hours', desc: 'Long working hours' },
         ],
       },
       {
@@ -93,10 +94,10 @@
         text: 'What size dog do you prefer?',
         layout: 'cols-2',
         options: [
-          { value: 'small', icon: '🐩', label: 'Small', desc: 'Under 10 kg (22 lb)' },
-          { value: 'medium', icon: '🐕', label: 'Medium', desc: '10–25 kg (22–55 lb)' },
-          { value: 'large', icon: '🐕‍🦺', label: 'Large', desc: '25 kg+ (55 lb+)' },
-          { value: 'any', icon: '✨', label: 'No preference', desc: 'Open to any size' },
+          { value: 'small', icon: 'dog-s', label: 'Small', desc: 'Under 10 kg (22 lb)' },
+          { value: 'medium', icon: 'dog-m', label: 'Medium', desc: '10–25 kg (22–55 lb)' },
+          { value: 'large', icon: 'dog-l', label: 'Large', desc: '25 kg+ (55 lb+)' },
+          { value: 'any', icon: 'sparkle', label: 'No preference', desc: 'Open to any size' },
         ],
       },
       {
@@ -105,10 +106,10 @@
         text: 'How do you feel about dog hair and allergies?',
         layout: 'cols-2',
         options: [
-          { value: 'fine', icon: '😄', label: 'Hair is fine', desc: 'Shedding doesn\'t bother me' },
-          { value: 'some', icon: '🙂', label: 'A little shedding', desc: 'Some hair on the sofa is OK' },
-          { value: 'low_shed', icon: '🧹', label: 'As little as possible', desc: 'I\'d prefer a low-shedding coat' },
-          { value: 'allergy', icon: '🤧', label: 'Allergies in the home', desc: 'Only show low-shedding breeds (no dog is allergen-free)', minWeight: 2 },
+          { value: 'fine', icon: 'face-happy', label: 'Hair is fine', desc: 'Shedding doesn\'t bother me' },
+          { value: 'some', icon: 'face-ok', label: 'A little shedding', desc: 'Some hair on the sofa is OK' },
+          { value: 'low_shed', icon: 'roller', label: 'As little as possible', desc: 'I\'d prefer a low-shedding coat' },
+          { value: 'allergy', icon: 'tissue', label: 'Allergies in the home', desc: 'Only show low-shedding breeds (no dog is allergen-free)', minWeight: 2 },
         ],
       },
       {
@@ -117,9 +118,9 @@
         text: 'How much grooming effort are you willing to put in?',
         layout: '',
         options: [
-          { value: 'low', icon: '✂️', label: 'Minimal', desc: 'Quick brush occasionally' },
-          { value: 'medium', icon: '🪮', label: 'Moderate', desc: 'Regular brushing, occasional salon' },
-          { value: 'high', icon: '💅', label: 'High', desc: 'Happy to groom regularly or visit a groomer' },
+          { value: 'low', icon: 'comb', label: 'Minimal', desc: 'Quick brush occasionally' },
+          { value: 'medium', icon: 'brush', label: 'Moderate', desc: 'Regular brushing, occasional salon' },
+          { value: 'high', icon: 'scissors', label: 'High', desc: 'Happy to groom regularly or visit a groomer' },
         ],
       },
       {
@@ -128,9 +129,9 @@
         text: 'What is your experience level with dogs?',
         layout: '',
         options: [
-          { value: 'first', icon: '🌱', label: 'First-time owner', desc: 'Never owned a dog before' },
-          { value: 'some', icon: '📖', label: 'Some experience', desc: 'Had dogs growing up or in the past' },
-          { value: 'expert', icon: '🏅', label: 'Very experienced', desc: 'Confident with training and behaviour' },
+          { value: 'first', icon: 'sprout', label: 'First-time owner', desc: 'Never owned a dog before' },
+          { value: 'some', icon: 'book', label: 'Some experience', desc: 'Had dogs growing up or in the past' },
+          { value: 'expert', icon: 'medal', label: 'Very experienced', desc: 'Confident with training and behaviour' },
         ],
       },
       {
@@ -139,10 +140,10 @@
         text: 'What temperament appeals to you most?',
         layout: 'cols-2',
         options: [
-          { value: 'calm', icon: '😴', label: 'Calm & gentle', desc: 'Relaxed, low-key companion' },
-          { value: 'playful', icon: '🎾', label: 'Playful & energetic', desc: 'Always ready for fun' },
-          { value: 'independent', icon: '🦅', label: 'Independent', desc: 'Confident, not needy' },
-          { value: 'affectionate', icon: '🤗', label: 'Affectionate & cuddly', desc: 'Loves being close to you' },
+          { value: 'calm', icon: 'moon', label: 'Calm & gentle', desc: 'Relaxed, low-key companion' },
+          { value: 'playful', icon: 'ball', label: 'Playful & energetic', desc: 'Always ready for fun' },
+          { value: 'independent', icon: 'compass', label: 'Independent', desc: 'Confident, not needy' },
+          { value: 'affectionate', icon: 'hearts', label: 'Affectionate & cuddly', desc: 'Loves being close to you' },
         ],
       },
       {
@@ -151,9 +152,9 @@
         text: 'How should the dog behave around strangers?',
         layout: '',
         options: [
-          { value: 'friendly', icon: '👋', label: 'Friendly with everyone', desc: 'Loves meeting new people' },
-          { value: 'selective', icon: '🤔', label: 'Selective', desc: 'Warms up after an introduction' },
-          { value: 'protective', icon: '🛡️', label: 'Protective', desc: 'Reserved and watchful' },
+          { value: 'friendly', icon: 'wave', label: 'Friendly with everyone', desc: 'Loves meeting new people' },
+          { value: 'selective', icon: 'eye', label: 'Selective', desc: 'Warms up after an introduction' },
+          { value: 'protective', icon: 'shield', label: 'Protective', desc: 'Reserved and watchful' },
         ],
       },
       {
@@ -162,9 +163,9 @@
         text: 'What is the climate like where you live?',
         layout: '',
         options: [
-          { value: 'hot', icon: '☀️', label: 'Hot', desc: 'Warm or tropical climate' },
-          { value: 'moderate', icon: '🌤️', label: 'Moderate', desc: 'Mild, temperate climate' },
-          { value: 'cold', icon: '❄️', label: 'Cold', desc: 'Cold winters, snow possible' },
+          { value: 'hot', icon: 'sun', label: 'Hot', desc: 'Warm or tropical climate' },
+          { value: 'moderate', icon: 'sun-cloud', label: 'Moderate', desc: 'Mild, temperate climate' },
+          { value: 'cold', icon: 'snow', label: 'Cold', desc: 'Cold winters, snow possible' },
         ],
       },
     ],

@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 // E2E_ROOT=www tests the built output (what Vercel and the native apps ship)
 const ROOT = path.resolve(__dirname, '..', process.env.E2E_ROOT || '.');
 const BASE_PATH = '/DogBreeds/';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const DOG = require('../js/data/dogs.js');
 const CAT = require('../js/data/cats.js');
@@ -74,8 +74,12 @@ test('dog quiz end to end, with back navigation and results in the URL', async (
   await page.goto(origin + BASE_PATH);
   await page.waitForSelector('#screenHome:not([hidden])');
   assert.match(await page.textContent('#dogCount'), new RegExp(`${DOG.breeds.length} breeds`));
+  assert.equal(await page.locator('.hero-art svg, .brand-mark svg, .pet-card-art svg').count(), 4, 'logo, hero and pet artwork are drawn');
   await page.click('[data-pet-choice="dog"]');
   assert.equal(await page.getAttribute('body', 'data-pet'), 'dog');
+  await page.waitForSelector('#options .option');
+  assert.equal(await page.locator('#options .option-icon svg > *').count() > 0, true, 'options have drawn icons');
+  assert.equal(await page.locator('#progressBar .progress-seg').count(), DOG.questions.length);
 
   // Answer three questions, then use the browser back button
   for (let i = 0; i < 3; i++) {
@@ -140,6 +144,7 @@ test('share sheet: links, copy and image', async () => {
   await page.waitForSelector('#screenResults:not([hidden])');
   await page.click('#shareBtn');
   await page.waitForSelector('#shareSheet[open]');
+  await page.waitForFunction(() => document.getElementById('shareCard').src.startsWith('data:image/png'));
   const preview = await page.textContent('#sharePreview');
   assert.match(preview, /My top cat breed matches/);
   assert.match(preview, /\/DogBreeds\/\?pet=cat&a=1{12}/);

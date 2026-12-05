@@ -20,6 +20,19 @@ Find the dog or cat breeds that suit your life. Answer 12 quick questions and ge
   Shared links reopen the exact results, e.g. `?pet=cat&a=110120112121`, and get a link preview image.
 - **Works like an app.** The back button steps through the quiz, results survive a refresh, there's dark mode, it works offline (PWA), and it's built for screen readers: focus moves to each new question, and automated axe-core checks pass. It hasn't yet been tested with VoiceOver or TalkBack.
 
+## Look and artwork
+
+Every visual in the app is original and made by hand as SVG in `js/art.js`. No stock art, image generators or paid assets were used.
+
+- **Logo:** one face that is half dog, half cat. It is the app icon, favicon and splash screen.
+- **Illustrations:** a dog and a cat in the same flat style, used on the home screen, the quiz, the results, the photo placeholder and the share card.
+- **Icons:** about 60 hand-drawn icons, one for every quiz answer, plus the interface icons. The app no longer uses emoji, which look different on every phone.
+- **Colour:** warm cream and ink, with amber for dogs and lilac for cats. Each quiz takes on its pet's colour, in light and dark mode.
+- **Type:** [Fredoka](https://fonts.google.com/specimen/Fredoka) for headings and [Nunito](https://fonts.google.com/specimen/Nunito) for text. Both are free under the SIL Open Font License and bundled in `fonts/`, so the app looks the same offline and on every device.
+- **Image files:** the app icons, splash screens and link-preview image are all rendered from the same artwork by `scripts/render-art.js`.
+
+Breed photos are the one visual that isn't drawn here: they come from free photo sources (see [Photos](#photos)).
+
 ## Review: what changed and why
 
 The previous version was two separate copies of the same app (dogs at `/`, cats at `/cats/`). A full review found:
@@ -44,6 +57,8 @@ The old `/cats/` URL redirects to the cat quiz.
 ```
 index.html            App shell (home, quiz, results, share sheet)
 css/app.css           Styles: tokens, light/dark themes, per-pet accent
+js/art.js             All artwork as SVG: logo, dog and cat illustrations, icon set
+fonts/                Fredoka and Nunito (SIL Open Font License)
 js/data/dogs.js       Dog questions + breeds (traits 0–3, reasons, notes)
 js/data/cats.js       Cat questions + breeds
 js/engine.js          Scoring, allergy filter, shareable answer codes (pure, tested)
@@ -52,9 +67,9 @@ js/share.js           Share sheet, native share, image card
 js/app.js             Screens, history/back handling, rendering
 js/vendor/capacitor.js  Capacitor's runtime, so the native apps can call plugins (kept in sync by a test)
 sw.js, manifest.webmanifest   Offline + install support
-icons/                App icons and link-preview image
+icons/                App icons and link-preview image (rendered from js/art.js)
 tests/                Data/engine tests and browser (Playwright) tests
-scripts/              Build for the native apps; icon/splash renderers
+scripts/              Build for the native apps; renderer for icons, splash screens and the link preview
 android/, ios/        Capacitor native projects
 ```
 
@@ -115,12 +130,16 @@ Notes for review:
 
 ### Icons and splash screens
 
-The artwork comes from `icons/favicon.svg`. After editing it, run:
+All image files are rendered from the artwork in `js/art.js`. After editing it, run:
 
 ```bash
-CHROMIUM_PATH=... node scripts/render-web-art.js     # web icons + link preview
-CHROMIUM_PATH=... node scripts/render-native-art.js  # Android/iOS icons and splash screens
+CHROMIUM_PATH=... node scripts/render-art.js
 ```
+
+This rewrites:
+- the web icons, favicon and link-preview image in `icons/`
+- the Android launcher icons and splash screens (light and dark)
+- the iOS app icon and splash screens (light and dark)
 
 ## Photos
 

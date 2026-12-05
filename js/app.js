@@ -8,10 +8,10 @@
 
 (function () {
   const Engine = window.BreedEngine;
+  const Art = window.BreedArt;
   const SPECIES = window.BREED_DATA;
   const SITE_URL = 'https://michaelnmadani.github.io/DogBreeds/';
   const SITE_LABEL = 'michaelnmadani.github.io/DogBreeds';
-  const CARD_COLOURS = { dog: ['#f08a4b', '#b4501c'], cat: ['#a88ad8', '#6b4f99'] };
   const TOP = 5;
 
   const $ = id => document.getElementById(id);
@@ -86,9 +86,8 @@
     document.title = `${capitalise(species.noun)} quiz · Question ${index + 1} of ${total} — Breed Finder`;
 
     $('progressText').textContent = `${index + 1} / ${total}`;
-    $('progressFill').style.width = `${(index / total) * 100}%`;
-    $('progressBar').setAttribute('aria-valuemax', total);
-    $('progressBar').setAttribute('aria-valuenow', index);
+    setProgress(index, total);
+    $('peek').innerHTML = Art[species.id]();
     $('questionCategory').textContent = q.category;
     $('questionCount').textContent = `Question ${index + 1} of ${total}`;
     $('questionText').textContent = q.text;
@@ -103,7 +102,7 @@
       btn.dataset.value = opt.value;
       btn.setAttribute('aria-pressed', String(opt.value === chosen));
       btn.append(
-        el('span', 'option-icon', opt.icon, { 'aria-hidden': 'true' }),
+        art('span', 'option-icon', Art.icon(opt.icon)),
         el('span', 'option-body', [el('span', 'option-label', opt.label), el('span', 'option-desc', opt.desc)]),
         checkMark(),
       );
@@ -131,8 +130,17 @@
     }, 220);
   }
 
+  // One segment per question: answered ones are filled, the current one is highlighted
+  function setProgress(index, total) {
+    const bar = $('progressBar');
+    bar.setAttribute('aria-valuemax', total);
+    bar.setAttribute('aria-valuenow', index);
+    bar.replaceChildren(...Array.from({ length: total }, (_, i) => el('span', `progress-seg${i < index ? ' done' : i === index ? ' current' : ''}`)));
+  }
+
   function showLoading(done) {
-    $('progressFill').style.width = '100%';
+    const total = $('progressBar').children.length;
+    setProgress(total, total);
     showScreen('screenLoading');
     focusTitle(document.querySelector('#screenLoading .screen-title'));
     setTimeout(done, 750);
@@ -152,6 +160,7 @@
     $('resultsLead').textContent = view.shared
       ? 'These breeds best matched their answers. Take the quiz to see your own matches.'
       : 'Based on your answers, these breeds suit your lifestyle best.';
+    $('resultsPet').innerHTML = Art[species.id]();
     $('otherPetBtn').textContent = `Try the ${other.noun} quiz`;
     $('adoptText').textContent = species.adopt;
 
@@ -194,8 +203,7 @@
       subject: `My top ${species.noun} breed matches`,
       text: Engine.shareText(species, ranked),
       url: Engine.shareUrl(base, species.id, code),
-      accent: CARD_COLOURS[species.id],
-      card: { speciesNoun: species.noun, emoji: species.emoji, accent: CARD_COLOURS[species.id], results: ranked, siteLabel: SITE_LABEL },
+      card: { pet: species.id, noun: species.noun, results: ranked, siteLabel: SITE_LABEL },
     };
   }
 
@@ -203,8 +211,8 @@
   function breedCard(species, result, rank) {
     const { breed, pct, reasons } = result;
     const photo = el('div', 'breed-photo loading', [
-      el('span', 'rank', `#${rank}`),
-      el('div', 'placeholder', species.emoji, { 'aria-hidden': 'true' }),
+      el('span', `rank${rank === 1 ? ' rank-top' : ''}`, rank === 1 ? ['1', el('small', null, 'Best match')] : String(rank)),
+      art('div', 'placeholder', Art[species.id]()),
     ]);
     const tags = el('ul', 'tags', null, { 'aria-label': 'Traits' });
     if (Engine.isAllergyFriendly(species, breed)) tags.appendChild(el('li', 'tag tag-allergy', species.allergy.badge));
@@ -213,14 +221,11 @@
     const card = el('li', 'breed-card', [
       photo,
       el('div', 'breed-body', [
-        el('div', 'breed-top', [
-          el('h2', 'breed-name', breed.name),
-          el('span', 'match', [el('span', 'match-bar', [el('span', null, null, { style: `width:${pct}%` })], { 'aria-hidden': 'true' }), `${pct}% match`]),
-        ]),
+        el('div', 'breed-top', [el('h2', 'breed-name', breed.name), matchRing(pct)]),
         tags,
         el('p', 'reasons-title', 'Why this breed suits you'),
-        el('ul', 'reasons', reasons.map(r => el('li', null, r))),
-        el('p', 'note', [el('strong', null, 'Good to know: '), breed.note]),
+        el('ul', 'reasons', reasons.map(r => el('li', null, [art('span', 'reason-check', Art.ui('check')), el('span', null, r)]))),
+        el('div', 'note', [art('span', 'note-icon', Art.icon('health')), el('p', null, [el('strong', null, 'Good to know: '), breed.note])]),
       ]),
     ]);
     loadPhoto(species, breed, photo);
@@ -262,10 +267,23 @@
     return node;
   }
 
-  function checkMark() {
-    const span = el('span', 'option-check', null, { 'aria-hidden': 'true' });
-    span.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
-    return span;
+  // An element holding artwork from js/art.js (static, trusted SVG markup)
+  function art(tag, className, markup) {
+    const node = el(tag, className, null, { 'aria-hidden': 'true' });
+    node.innerHTML = markup;
+    return node;
+  }
+
+  const checkMark = () => art('span', 'option-check', Art.ui('check'));
+
+  // Circular gauge showing how well the breed matches
+  function matchRing(pct) {
+    const r = 25;
+    const around = 2 * Math.PI * r;
+    const ring = el('span', 'match');
+    ring.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="match-track" cx="30" cy="30" r="${r}" fill="none" stroke-width="7"/><circle class="match-value" cx="30" cy="30" r="${r}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(around * pct / 100).toFixed(1)} ${around.toFixed(1)}" transform="rotate(-90 30 30)"/></svg>`;
+    ring.append(el('span', 'match-text', `${pct}%`));
+    return el('div', 'match-wrap', [ring, el('span', 'match-label', 'match')]);
   }
 
   const capitalise = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -285,6 +303,12 @@
   }
 
   // ── Wiring ──────────────────────────────────────────────────────────────
+  // Fill in the artwork placeholders in index.html
+  for (const node of document.querySelectorAll('[data-art]')) node.innerHTML = Art[node.dataset.art]();
+  for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = Art.icon(node.dataset.icon);
+  for (const node of document.querySelectorAll('[data-ui]')) node.innerHTML = Art.ui(node.dataset.ui);
+  for (const node of document.querySelectorAll('[data-art], [data-icon], [data-ui]')) node.setAttribute('aria-hidden', 'true');
+
   for (const btn of document.querySelectorAll('[data-pet-choice]')) {
     btn.addEventListener('click', () => startQuiz(btn.dataset.petChoice));
   }

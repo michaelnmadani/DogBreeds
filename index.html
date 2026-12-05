@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Breed Finder — find your perfect dog or cat breed</title>
   <meta name="description" content="Answer 12 quick questions and get your top dog or cat breed matches, with honest health notes, an allergy filter and photos. Free, no sign-up." />
-  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FBF5EA" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16131F" media="(prefers-color-scheme: dark)" />
 
   <!-- Link previews when results are shared -->
   <meta property="og:type" content="website" />
@@ -22,64 +22,66 @@
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/app.css" />
 </head>
+<!-- Artwork is drawn in js/art.js: data-art and data-icon elements are filled in by js/app.js -->
 <body data-pet="">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="icon-btn" id="topBack" type="button" aria-label="Back" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
+      <button class="icon-btn" id="topBack" type="button" aria-label="Back" hidden><span data-ui="back"></span></button>
       <a class="brand" href="./" id="brandLink" aria-label="Breed Finder home">
-        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span class="brand-mark" data-art="mark"></span>
         <span class="brand-name">Breed Finder</span>
       </a>
       <div class="progress" id="progress" hidden>
+        <div class="progress-track" role="progressbar" id="progressBar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"></div>
         <div class="progress-text" id="progressText" aria-hidden="true">1 / 12</div>
-        <div class="progress-track" role="progressbar" id="progressBar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
       </div>
     </div>
   </header>
+
+  <!-- The pet peeks up from the bottom corner during the quiz -->
+  <div class="peek" id="peek" aria-hidden="true"></div>
 
   <main id="main" class="main">
     <!-- Home: choose a pet -->
     <section class="screen" id="screenHome" hidden>
       <div class="hero">
-        <div class="hero-mark" aria-hidden="true"><span>🐶</span><span>🐱</span></div>
+        <div class="hero-art" data-art="hero"></div>
         <h1 class="screen-title" tabindex="-1">Find your perfect breed</h1>
-        <p class="lead">Answer 12 quick questions about your life and we'll match you with the breeds that fit — with honest health notes, photos and reasons why.</p>
+        <p class="lead">Answer 12 quick questions about your life and we'll match you with the breeds that fit, with honest health notes, photos and reasons why.</p>
       </div>
 
       <div class="pet-choices">
-        <button class="pet-card" type="button" data-pet-choice="dog">
-          <span class="pet-card-emoji" aria-hidden="true">🐶</span>
+        <button class="pet-card pet-card-dog" type="button" data-pet-choice="dog">
+          <span class="pet-card-art" data-art="dog"></span>
           <span class="pet-card-body">
             <span class="pet-card-title">Find a dog</span>
             <span class="pet-card-meta" id="dogCount">50+ breeds</span>
           </span>
-          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="pet-card-go" data-ui="next"></span>
         </button>
-        <button class="pet-card" type="button" data-pet-choice="cat">
-          <span class="pet-card-emoji" aria-hidden="true">🐱</span>
+        <button class="pet-card pet-card-cat" type="button" data-pet-choice="cat">
+          <span class="pet-card-art" data-art="cat"></span>
           <span class="pet-card-body">
             <span class="pet-card-title">Find a cat</span>
             <span class="pet-card-meta" id="catCount">50+ breeds</span>
           </span>
-          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="pet-card-go" data-ui="next"></span>
         </button>
       </div>
 
       <ul class="features">
-        <li><span aria-hidden="true">⏱️</span> Takes about 2 minutes</li>
-        <li><span aria-hidden="true">🩺</span> Honest health &amp; care notes</li>
-        <li><span aria-hidden="true">🤧</span> Allergy &amp; low-shedding filter</li>
-        <li><span aria-hidden="true">📤</span> Share your results</li>
+        <li class="tone-dog"><span class="feature-icon" data-icon="stopwatch"></span>Takes about 2 minutes</li>
+        <li class="tone-cat"><span class="feature-icon" data-icon="health"></span>Honest health &amp; care notes</li>
+        <li class="tone-cat"><span class="feature-icon" data-icon="tissue"></span>Allergy &amp; low-shedding filter</li>
+        <li class="tone-dog"><span class="feature-icon" data-icon="share"></span>Share your results</li>
       </ul>
-      <p class="fineprint">Breed traits are a guide, not a guarantee — every animal is an individual.</p>
+      <p class="fineprint">Breed traits are a guide, not a guarantee. Every animal is an individual.</p>
     </section>
 
     <!-- Quiz -->
@@ -97,7 +99,9 @@
     <!-- Brief "thinking" state between the last answer and the results -->
     <section class="screen" id="screenLoading" hidden>
       <div class="loading">
-        <div class="loading-icon" aria-hidden="true">🐾</div>
+        <div class="loading-paws" aria-hidden="true">
+          <span data-art="paw"></span><span data-art="paw"></span><span data-art="paw"></span><span data-art="paw"></span>
+        </div>
         <h1 class="screen-title" tabindex="-1">Finding your matches…</h1>
         <p class="muted" id="loadingText">Comparing your answers with every breed</p>
       </div>
@@ -108,21 +112,23 @@
       <div class="results-head">
         <p class="shared-banner" id="sharedBanner" hidden>
           Someone shared their matches with you.
-          <button class="link-btn" type="button" id="sharedTakeQuiz">Take the quiz to find yours →</button>
+          <button class="link-btn" type="button" id="sharedTakeQuiz">Take the quiz to find yours</button>
         </p>
-        <h1 class="screen-title" id="resultsTitle" tabindex="-1">Your top 5 breeds</h1>
-        <p class="lead" id="resultsLead">Based on your answers, these breeds suit your lifestyle best.</p>
+        <div class="results-title">
+          <span class="results-pet" id="resultsPet"></span>
+          <div>
+            <h1 class="screen-title" id="resultsTitle" tabindex="-1">Your top 5 breeds</h1>
+            <p class="lead" id="resultsLead">Based on your answers, these breeds suit your lifestyle best.</p>
+          </div>
+        </div>
         <div class="actions">
-          <button class="btn btn-primary" type="button" id="shareBtn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
-            Share results
-          </button>
-          <button class="btn btn-secondary" type="button" id="retakeBtn">Retake quiz</button>
+          <button class="btn btn-primary" type="button" id="shareBtn"><span data-ui="share"></span>Share results</button>
+          <button class="btn btn-secondary" type="button" id="retakeBtn"><span data-ui="retake"></span>Retake quiz</button>
         </div>
       </div>
 
       <aside class="callout callout-allergy" id="allergyCallout" hidden>
-        <div class="callout-icon" aria-hidden="true">🤧</div>
+        <div class="callout-icon" data-icon="tissue"></div>
         <div>
           <strong id="allergyTitle"></strong>
           <span id="allergyIntro"></span>
@@ -138,12 +144,12 @@
       <ol class="results" id="moreResults" start="6" hidden></ol>
 
       <aside class="callout callout-adopt">
-        <div class="callout-icon" aria-hidden="true">🏠</div>
+        <div class="callout-icon" data-icon="home-heart"></div>
         <div><strong>Consider adopting, too.</strong> <span id="adoptText"></span></div>
       </aside>
 
       <div class="actions actions-footer">
-        <button class="btn btn-primary" type="button" id="shareBtn2">Share results</button>
+        <button class="btn btn-primary" type="button" id="shareBtn2"><span data-ui="share"></span>Share results</button>
         <button class="btn btn-secondary" type="button" id="otherPetBtn">Try the cat quiz</button>
         <button class="btn btn-ghost" type="button" id="homeBtn">Start over</button>
       </div>
@@ -155,24 +161,23 @@
     <form method="dialog" class="sheet-inner">
       <div class="sheet-head">
         <h2 id="shareTitle">Share your results</h2>
-        <button class="icon-btn" value="close" aria-label="Close">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
+        <button class="icon-btn" value="close" aria-label="Close"><span data-ui="close"></span></button>
       </div>
-      <pre class="share-preview" id="sharePreview"></pre>
-      <button class="btn btn-primary btn-block" type="button" id="nativeShareBtn" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
-        Share via…
-      </button>
+      <div class="share-summary">
+        <img class="share-card" id="shareCard" alt="Preview of the image card with your top five breeds" />
+        <!-- Scrolls when the message is long, so it must be reachable by keyboard -->
+        <pre class="share-preview" id="sharePreview" tabindex="0"></pre>
+      </div>
+      <button class="btn btn-primary btn-block" type="button" id="nativeShareBtn" hidden><span data-ui="share"></span>Share via…</button>
       <div class="share-grid" id="shareGrid"></div>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="sr-only" id="announcer" aria-live="polite"></div>
 
   <!-- Capacitor's runtime: lets the iOS/Android apps call native plugins (harmless on the web) -->
   <script src="js/vendor/capacitor.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/data/dogs.js"></script>
   <script src="js/data/cats.js"></script>
   <script src="js/engine.js"></script>

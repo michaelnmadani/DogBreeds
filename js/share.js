@@ -6,6 +6,7 @@
    ============================================================ */
 
 (function (root) {
+  const Art = root.BreedArt;
   const Cap = root.Capacitor;
   const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
   // Plugin JS isn't bundled, so look the native plugins up by name through
@@ -15,13 +16,10 @@
   const NativeFs = isNative ? plugin('Filesystem') : null;
 
   const enc = encodeURIComponent;
-  const ICONS = {
-    whatsapp: '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8a4 4 0 0 1-2-2l.8-.8-1-2L9 9.5z"/></svg>',
-    sms: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
-    email: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-    telegram: '<svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15z"/><path d="M9 13l9-7"/></svg>',
-    link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-    image: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>',
+  const INK = '#2B2440';
+  const CARD_THEME = {
+    dog: { pale: '#FFE4B0', deco: '#F7A823', shade: '#D98A0B' },
+    cat: { pale: '#DDD5FF', deco: '#9C8CF0', shade: '#6B55C9' },
   };
 
   // Quick targets shown in browsers. The native apps rely on the system
@@ -29,12 +27,12 @@
   function quickTargets({ text, url, subject }) {
     const full = `${text} ${url}`;
     return [
-      { id: 'whatsapp', label: 'WhatsApp', color: '#25d366', href: `https://wa.me/?text=${enc(full)}` },
-      { id: 'sms', label: 'Messages', color: '#34c759', href: `sms:?&body=${enc(full)}` },
-      { id: 'email', label: 'Email', color: '#5e646e', href: `mailto:?subject=${enc(subject)}&body=${enc(`${text}\n${url}`)}` },
-      { id: 'facebook', label: 'Facebook', color: '#1877f2', glyph: 'f', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
-      { id: 'x', label: 'X', color: '#000000', glyph: '𝕏', href: `https://twitter.com/intent/tweet?text=${enc(text.split('\n')[0])}&url=${enc(url)}` },
-      { id: 'telegram', label: 'Telegram', color: '#229ed9', href: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}` },
+      { icon: 'whatsapp', label: 'WhatsApp', color: '#25D366', href: `https://wa.me/?text=${enc(full)}` },
+      { icon: 'message', label: 'Messages', color: '#34C759', href: `sms:?&body=${enc(full)}` },
+      { icon: 'mail', label: 'Email', color: INK, href: `mailto:?subject=${enc(subject)}&body=${enc(`${text}\n${url}`)}` },
+      { icon: 'facebook', label: 'Facebook', color: '#1877F2', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
+      { icon: 'x', label: 'X', color: '#000000', href: `https://twitter.com/intent/tweet?text=${enc(text.split('\n')[0])}&url=${enc(url)}` },
+      { icon: 'telegram', label: 'Telegram', color: '#229ED9', href: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}` },
     ];
   }
 
@@ -64,59 +62,123 @@
   }
 
   // ── Image card (1080×1350, the portrait size Instagram and stories use) ──
-  function drawCard({ speciesNoun, emoji, accent, results, siteLabel }) {
+  // Artwork from js/art.js is drawn through an <img>, as SVG can't be painted
+  // onto a canvas directly.
+  async function artImage(markup, size) {
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + enc(markup.replace('<svg ', `<svg width="${size}" height="${size}" `));
+    await img.decode();
+    return img;
+  }
+
+  async function drawCard({ pet, noun, results, siteLabel }) {
     const W = 1080, H = 1350;
+    const theme = CARD_THEME[pet];
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const g = c.getContext('2d');
-    const font = (weight, size) => `${weight} ${size}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
+    const display = (weight, size) => `${weight} ${size}px Fredoka, Nunito, system-ui, sans-serif`;
+    const body = (weight, size) => `${weight} ${size}px Nunito, system-ui, sans-serif`;
+    // Make sure the app's fonts are ready before measuring and drawing text
+    if (document.fonts && document.fonts.load) {
+      await Promise.all([document.fonts.load(display(600, 48)), document.fonts.load(body(800, 30))]).catch(() => {});
+    }
+    const [face, mark] = await Promise.all([artImage(Art[pet](), 400), artImage(Art.mark(), 160)]);
 
-    const bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, accent[0]);
-    bg.addColorStop(1, accent[1]);
-    g.fillStyle = bg;
+    g.fillStyle = '#FBF5EA';
     g.fillRect(0, 0, W, H);
 
-    g.fillStyle = '#ffffff';
-    g.font = font(800, 64);
-    g.fillText(`${emoji}  My top ${speciesNoun} breeds`, 80, 160);
-    g.font = font(500, 34);
-    g.globalAlpha = 0.9;
-    g.fillText('Matched to my lifestyle by Breed Finder', 80, 220);
+    // Header panel with the pet
+    g.fillStyle = theme.pale;
+    roundRect(g, 40, 40, W - 80, 370, 56);
+    g.fill();
+    g.save();
+    roundRect(g, 40, 40, W - 80, 370, 56);
+    g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath();
+    g.arc(840, 250, 210, 0, Math.PI * 2);
+    g.fill();
+    g.drawImage(face, 650, 62, 380, 380);
+    g.restore();
+    sparkle(g, 596, 110, 26, theme.deco);
+    sparkle(g, 560, 330, 16, '#FFFFFF');
+
+    g.fillStyle = INK;
+    g.textBaseline = 'alphabetic';
+    g.font = display(500, 58);
+    g.fillText('My top', 96, 170);
+    g.font = display(600, 92);
+    g.fillText(`${noun} breeds`, 92, 270);
+    g.font = body(700, 34);
+    g.globalAlpha = 0.78;
+    g.fillText('Matched to my lifestyle', 96, 338);
     g.globalAlpha = 1;
 
-    const rowH = 150, gap = 18, top = 290;
+    // The five matches
+    const rowH = 136, gap = 14, top = 440;
     results.slice(0, 5).forEach((r, i) => {
       const y = top + i * (rowH + gap);
-      g.fillStyle = 'rgba(255,255,255,0.96)';
-      roundRect(g, 60, y, W - 120, rowH, 30);
+      g.fillStyle = '#FFFFFF';
+      roundRect(g, 40, y, W - 80, rowH, 40);
       g.fill();
-      g.fillStyle = accent[1];
-      g.font = font(800, 54);
-      g.fillText(`${i + 1}`, 108, y + 94);
-      g.fillStyle = '#1a1b1e';
-      g.font = font(800, 46);
-      g.fillText(fit(g, r.breed.name, 770), 180, y + 68);
-      g.fillStyle = '#5e646e';
-      g.font = font(600, 32);
-      g.fillText(`${r.pct}% match`, 180, y + 116);
-      // match bar
-      g.fillStyle = '#ece9e4';
-      roundRect(g, 420, y + 98, 540, 18, 9);
+      g.strokeStyle = '#EADFCB';
+      g.lineWidth = 4;
+      g.stroke();
+
+      // Rank
+      g.fillStyle = i === 0 ? theme.deco : INK;
+      g.beginPath();
+      g.arc(118, y + rowH / 2, 40, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = accent[1];
-      roundRect(g, 420, y + 98, Math.max(18, 540 * r.pct / 100), 18, 9);
-      g.fill();
+      g.fillStyle = i === 0 ? INK : '#FFF6E6';
+      g.font = display(600, 46);
+      g.textAlign = 'center';
+      g.fillText(String(i + 1), 118, y + rowH / 2 + 16);
+      g.textAlign = 'left';
+
+      // Name
+      g.fillStyle = INK;
+      g.font = display(600, 50);
+      g.fillText(fit(g, r.breed.name, 660), 190, y + rowH / 2 + 17);
+
+      // Match ring
+      const cx = 950, cy = y + rowH / 2, radius = 44;
+      g.lineWidth = 13;
+      g.lineCap = 'round';
+      g.strokeStyle = theme.pale;
+      g.beginPath();
+      g.arc(cx, cy, radius, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = theme.deco;
+      g.beginPath();
+      g.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * r.pct) / 100);
+      g.stroke();
+      g.fillStyle = INK;
+      g.font = display(600, 30);
+      g.textAlign = 'center';
+      g.fillText(`${r.pct}%`, cx, cy + 11);
+      g.textAlign = 'left';
     });
 
-    g.fillStyle = '#ffffff';
-    g.font = font(700, 36);
-    g.fillText('Find yours →', 80, H - 110);
-    g.font = font(500, 30);
-    g.globalAlpha = 0.9;
-    g.fillText(siteLabel, 80, H - 62);
+    // Footer: logo, name and where to find it
+    g.drawImage(mark, 44, 1214, 112, 112);
+    g.fillStyle = INK;
+    g.font = display(600, 42);
+    g.fillText('Breed Finder', 172, 1266);
+    g.font = body(700, 27);
+    g.globalAlpha = 0.72;
+    g.fillText(siteLabel, 172, 1308);
     g.globalAlpha = 1;
+    g.font = display(600, 34);
+    const cta = 'Find yours';
+    const ctaW = g.measureText(cta).width + 72;
+    g.fillStyle = INK;
+    roundRect(g, W - 40 - ctaW, 1232, ctaW, 76, 38);
+    g.fill();
+    g.fillStyle = '#FFF6E6';
+    g.fillText(cta, W - 40 - ctaW + 36, 1282);
     return c;
   }
 
@@ -128,6 +190,18 @@
     g.arcTo(x, y + h, x, y, r);
     g.arcTo(x, y, x + w, y, r);
     g.closePath();
+  }
+
+  // Four-pointed star
+  function sparkle(g, x, y, r, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(x, y - r);
+    g.quadraticCurveTo(x + r * 0.18, y - r * 0.18, x + r, y);
+    g.quadraticCurveTo(x + r * 0.18, y + r * 0.18, x, y + r);
+    g.quadraticCurveTo(x - r * 0.18, y + r * 0.18, x - r, y);
+    g.quadraticCurveTo(x - r * 0.18, y - r * 0.18, x, y - r);
+    g.fill();
   }
 
   function fit(g, text, maxWidth) {
@@ -165,7 +239,13 @@
     const sheet = document.getElementById('shareSheet');
     const grid = document.getElementById('shareGrid');
     const nativeBtn = document.getElementById('nativeShareBtn');
+    const preview = document.getElementById('shareCard');
     document.getElementById('sharePreview').textContent = `${payload.text}\n${payload.url}`;
+
+    // Draw the image card once: it is both the preview and what gets shared
+    preview.removeAttribute('src');
+    const card = drawCard(payload.card);
+    card.then(c => { preview.src = c.toDataURL('image/png'); }).catch(() => {});
 
     const canNative = isNative || !!navigator.share;
     nativeBtn.hidden = !canNative;
@@ -174,7 +254,7 @@
         await nativeShare(payload);
         sheet.close();
       } catch (err) {
-        if (!isCancel(err)) toast('Sharing isn\'t available here — try another option');
+        if (!isCancel(err)) toast('Sharing isn\'t available here. Try another option.');
       }
     };
 
@@ -190,14 +270,13 @@
       a.addEventListener('click', () => setTimeout(() => sheet.close(), 300));
       grid.appendChild(a);
     }
-    grid.appendChild(actionItem({ id: 'link', label: 'Copy link', color: '#3a3f47' }, async () => {
+    grid.appendChild(actionItem({ icon: 'link', label: 'Copy link', color: '#665F7A' }, async () => {
       const ok = await copyText(`${payload.text} ${payload.url}`);
-      toast(ok ? 'Link copied' : 'Couldn\'t copy — select the text above');
+      toast(ok ? 'Link copied' : 'Couldn\'t copy. Select the text above instead.');
     }));
-    grid.appendChild(actionItem({ id: 'image', label: isNative || navigator.canShare ? 'Share image' : 'Save image', color: payload.accent[1] }, async () => {
+    grid.appendChild(actionItem({ icon: 'image', label: isNative || navigator.canShare ? 'Share image' : 'Save image', color: CARD_THEME[payload.card.pet].shade }, async () => {
       try {
-        const card = drawCard(payload.card);
-        const outcome = await shareImage(card, { title: payload.title, text: payload.url, fileName: `breed-finder-${payload.card.speciesNoun}s.png` });
+        const outcome = await shareImage(await card, { title: payload.title, text: payload.url, fileName: `breed-finder-${payload.card.noun}s.png` });
         if (outcome === 'downloaded') toast('Image saved');
       } catch (err) {
         if (!isCancel(err)) toast('Couldn\'t create the image');
@@ -214,8 +293,7 @@
     span.className = 'share-icon';
     span.style.background = t.color;
     span.setAttribute('aria-hidden', 'true');
-    if (t.glyph) span.textContent = t.glyph;
-    else span.innerHTML = ICONS[t.id]; // static, trusted SVG markup
+    span.innerHTML = Art.ui(t.icon); // static, trusted SVG markup
     return span;
   }
 

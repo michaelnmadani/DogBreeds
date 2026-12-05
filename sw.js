@@ -2,10 +2,11 @@
    offline. Network-first, so a new deploy is picked up straight away;
    the cache is only used when the network is unavailable. Photos come
    from other sites and are not cached here. */
-const CACHE = 'breed-finder-v2';
+const CACHE = 'breed-finder-v3';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
-  'js/vendor/capacitor.js', 'js/data/dogs.js', 'js/data/cats.js', 'js/engine.js', 'js/photos.js', 'js/share.js', 'js/app.js',
+  'fonts/fredoka.woff2', 'fonts/nunito.woff2',
+  'js/vendor/capacitor.js', 'js/art.js', 'js/data/dogs.js', 'js/data/cats.js', 'js/engine.js', 'js/photos.js', 'js/share.js', 'js/app.js',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

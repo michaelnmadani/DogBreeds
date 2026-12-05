@@ -81,3 +81,13 @@ test('vendored Capacitor runtime matches the installed @capacitor/core', { skip:
   const installed = fs.readFileSync(require.resolve('@capacitor/core/dist/capacitor.js'), 'utf8');
   assert.equal(vendored, installed, 'run: cp node_modules/@capacitor/core/dist/capacitor.js js/vendor/');
 });
+
+test('every option icon is drawn in the icon set', () => {
+  const art = require('../js/art.js');
+  for (const species of Object.values(SPECIES)) {
+    for (const q of species.questions) {
+      for (const o of q.options) assert.ok(art.iconNames.includes(o.icon), `${species.id}.${q.id}.${o.value}: no icon named "${o.icon}"`);
+    }
+  }
+  for (const name of art.iconNames) assert.match(art.icon(name), /^<svg [^>]*viewBox="0 0 32 32"/);
+});
