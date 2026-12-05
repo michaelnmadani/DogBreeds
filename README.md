@@ -50,6 +50,7 @@ js/engine.js          Scoring, allergy filter, shareable answer codes (pure, tes
 js/photos.js          Photo lookup (dog.ceo / TheCatAPI → Wikipedia) and credits
 js/share.js           Share sheet, native share, image card
 js/app.js             Screens, history/back handling, rendering
+js/vendor/capacitor.js  Capacitor's runtime, so the native apps can call plugins (kept in sync by a test)
 sw.js, manifest.webmanifest   Offline + install support
 icons/                App icons and link-preview image
 tests/                Data/engine tests and browser (Playwright) tests
@@ -83,7 +84,7 @@ The iPhone and Android apps are built with [Capacitor](https://capacitorjs.com).
 
 ### Try them without building anything
 
-Every push runs the **CI** workflow (`.github/workflows/ci.yml`). It tests the web app, builds both apps, and launches each one in an emulator or simulator for a screenshot. From the workflow run's **Artifacts**:
+Every push runs the **CI** workflow (`.github/workflows/ci.yml`). It tests the web app, builds both apps, and launches each one in an emulator or simulator for a screenshot. The job fails if the app logs any JavaScript error on the device. From the workflow run's **Artifacts**:
 
 - `breed-finder-android-debug-apk`: install on an Android phone. Download it on the phone, open it, and allow "Install unknown apps" when asked.
 - `breed-finder-ios-simulator-app`: runs in the Xcode iOS Simulator only. Installing on a real iPhone requires signing with an Apple Developer account (below).

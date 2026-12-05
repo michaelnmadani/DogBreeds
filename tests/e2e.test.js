@@ -210,15 +210,25 @@ test('Wikipedia fallback photo shows a sanitised author and licence credit', asy
 
 test('inside the native app, sharing goes through the Capacitor Share and Filesystem plugins', async () => {
   const page = await newPage();
-  // A stand-in for the bridge Capacitor injects into the iOS/Android web view
+  // Emulates what the Android shell injects before the page loads: the bridge
+  // object, the list of installed plugins, and the call channel. The app's own
+  // copy of Capacitor's runtime then builds the plugin proxies, as on a device.
   await page.addInitScript(() => {
     window.__calls = [];
+    window.androidBridge = {};
     window.Capacitor = {
-      isNativePlatform: () => true,
-      registerPlugin: name => ({
-        share: async opts => { window.__calls.push([name, 'share', opts]); return {}; },
-        writeFile: async opts => { window.__calls.push([name, 'writeFile', { path: opts.path, directory: opts.directory, bytes: opts.data.length }]); return { uri: 'file:///cache/' + opts.path }; },
-      }),
+      PluginHeaders: [
+        { name: 'Share', methods: [{ name: 'share', rtype: 'promise' }] },
+        { name: 'Filesystem', methods: [{ name: 'writeFile', rtype: 'promise' }] },
+      ],
+      nativePromise: async (pluginName, method, opts) => {
+        if (method === 'writeFile') {
+          window.__calls.push([pluginName, method, { path: opts.path, directory: opts.directory, bytes: opts.data.length }]);
+          return { uri: 'file:///cache/' + opts.path };
+        }
+        window.__calls.push([pluginName, method, opts]);
+        return {};
+      },
     };
   });
   await page.goto(`${origin}${BASE_PATH}?pet=dog&a=${'1'.repeat(DOG.questions.length)}`);

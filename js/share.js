@@ -8,9 +8,11 @@
 (function (root) {
   const Cap = root.Capacitor;
   const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-  // Plugin JS isn't bundled, so register the native plugins by name
-  const NativeShare = isNative ? Cap.registerPlugin('Share') : null;
-  const NativeFs = isNative ? Cap.registerPlugin('Filesystem') : null;
+  // Plugin JS isn't bundled, so look the native plugins up by name through
+  // Capacitor's runtime (js/vendor/capacitor.js)
+  const plugin = name => (typeof Cap.registerPlugin === 'function' ? Cap.registerPlugin(name) : Cap.Plugins && Cap.Plugins[name]) || null;
+  const NativeShare = isNative ? plugin('Share') : null;
+  const NativeFs = isNative ? plugin('Filesystem') : null;
 
   const enc = encodeURIComponent;
   const ICONS = {

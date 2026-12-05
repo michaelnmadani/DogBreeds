@@ -73,3 +73,11 @@ test('share URL and text', () => {
   assert.match(text, /^My top cat breed matches/);
   assert.equal(text.split('\n').filter(l => /^\d\. /.test(l)).length, 5);
 });
+
+test('vendored Capacitor runtime matches the installed @capacitor/core', { skip: !require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'node_modules', '@capacitor', 'core')) }, () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vendored = fs.readFileSync(path.join(__dirname, '..', 'js', 'vendor', 'capacitor.js'), 'utf8');
+  const installed = fs.readFileSync(require.resolve('@capacitor/core/dist/capacitor.js'), 'utf8');
+  assert.equal(vendored, installed, 'run: cp node_modules/@capacitor/core/dist/capacitor.js js/vendor/');
+});

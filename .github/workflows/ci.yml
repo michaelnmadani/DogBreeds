@@ -64,7 +64,9 @@ jobs:
             adb shell am start -n io.github.michaelnmadani.breedfinder/.MainActivity
             sleep 20
             adb exec-out screencap -p > android-home.png
-            adb logcat -d | grep -iE "Capacitor|chromium|AndroidRuntime" | tail -n 80 || true
+            adb logcat -d | grep -E "Capacitor" | tail -n 60 || true
+            # Fail on any JavaScript error the app logged inside the web view
+            if adb logcat -d | grep -E " E Capacitor/Console|FATAL EXCEPTION"; then echo "::error::The app logged errors on Android"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: android-screenshot
@@ -97,9 +99,12 @@ jobs:
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
-          xcrun simctl launch "$DEVICE" io.github.michaelnmadani.breedfinder
+          xcrun simctl launch --stdout="$PWD/ios-app.log" --stderr="$PWD/ios-app.log" "$DEVICE" io.github.michaelnmadani.breedfinder
           sleep 15
           xcrun simctl io "$DEVICE" screenshot ios-home.png
+          cat ios-app.log | tail -n 60 || true
+          # Fail on any JavaScript error the app logged inside the web view
+          if grep -iE "\[error\]|TypeError|ReferenceError" ios-app.log; then echo "::error::The app logged errors on iOS"; exit 1; fi
           cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/BreedFinder-simulator.app.zip" App.app
       - uses: actions/upload-artifact@v4
         with:
