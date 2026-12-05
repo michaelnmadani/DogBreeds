@@ -99,10 +99,13 @@ jobs:
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
-          xcrun simctl launch --stdout="$PWD/ios-app.log" --stderr="$PWD/ios-app.log" "$DEVICE" io.github.michaelnmadani.breedfinder
+          # Unbuffered output so Capacitor's console logging reaches the file while the app runs
+          SIMCTL_CHILD_NSUnbufferedIO=YES xcrun simctl launch --stdout="$PWD/ios-app.log" --stderr="$PWD/ios-app.log" "$DEVICE" io.github.michaelnmadani.breedfinder
           sleep 15
           xcrun simctl io "$DEVICE" screenshot ios-home.png
-          cat ios-app.log | tail -n 60 || true
+          tail -n 60 ios-app.log || true
+          # The check below is only meaningful if the app's log was captured
+          if ! grep -q "Loading app at" ios-app.log; then echo "::error::Capacitor's log wasn't captured on iOS"; exit 1; fi
           # Fail on any JavaScript error the app logged inside the web view
           if grep -iE "\[error\]|TypeError|ReferenceError" ios-app.log; then echo "::error::The app logged errors on iOS"; exit 1; fi
           cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/BreedFinder-simulator.app.zip" App.app
