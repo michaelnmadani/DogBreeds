@@ -207,3 +207,42 @@ test('Wikipedia fallback photo shows a sanitised author and licence credit', asy
   assert.equal(await page.locator('#results .photo-credit b, #results .photo-credit script').count(), 0, 'no HTML from metadata is rendered');
   assert.deepEqual(page.errors, []);
 });
+
+test('inside the native app, sharing goes through the Capacitor Share and Filesystem plugins', async () => {
+  const page = await newPage();
+  // A stand-in for the bridge Capacitor injects into the iOS/Android web view
+  await page.addInitScript(() => {
+    window.__calls = [];
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      registerPlugin: name => ({
+        share: async opts => { window.__calls.push([name, 'share', opts]); return {}; },
+        writeFile: async opts => { window.__calls.push([name, 'writeFile', { path: opts.path, directory: opts.directory, bytes: opts.data.length }]); return { uri: 'file:///cache/' + opts.path }; },
+      }),
+    };
+  });
+  await page.goto(`${origin}${BASE_PATH}?pet=dog&a=${'1'.repeat(DOG.questions.length)}`);
+  await page.waitForSelector('#screenResults:not([hidden])');
+  await page.click('#shareBtn');
+  await page.waitForSelector('#shareSheet[open]');
+  assert.equal(await page.locator('#shareGrid a').count(), 0, 'web quick links are hidden in the app');
+  assert.equal(await page.locator('#nativeShareBtn').isVisible(), true);
+
+  await page.click('#nativeShareBtn');
+  await page.waitForFunction(() => window.__calls.length === 1);
+  const [plugin, method, opts] = (await page.evaluate(() => window.__calls))[0];
+  assert.equal(plugin, 'Share');
+  assert.equal(method, 'share');
+  assert.equal(opts.url, `https://michaelnmadani.github.io/DogBreeds/?pet=dog&a=${'1'.repeat(DOG.questions.length)}`, 'app shares the public site URL');
+  assert.match(opts.text, /My top dog breed matches/);
+
+  await page.click('#shareBtn');
+  await page.click('#shareGrid button:has-text("Share image")');
+  await page.waitForFunction(() => window.__calls.length === 3);
+  const calls = await page.evaluate(() => window.__calls.slice(1));
+  assert.deepEqual(calls[0].slice(0, 2), ['Filesystem', 'writeFile']);
+  assert.equal(calls[0][2].directory, 'CACHE');
+  assert.ok(calls[0][2].bytes > 20000, 'base64 PNG was written');
+  assert.deepEqual(calls[1][2].files, ['file:///cache/breed-finder-dogs.png']);
+  assert.deepEqual(page.errors, []);
+});
