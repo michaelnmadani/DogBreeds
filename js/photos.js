@@ -12,6 +12,18 @@
   const CAT_API_KEY = '';
   const cache = new Map();
 
+  // Photos and links are only used if they're https addresses on the services'
+  // own hosts, so a misbehaving API can't point the page anywhere else. These
+  // image hosts are also the only ones the page's Content-Security-Policy allows.
+  function safeUrl(value, hosts) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && hosts.includes(url.hostname) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function getJson(url, options) {
     const res = await fetch(url, options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -20,8 +32,9 @@
 
   async function fromDogCeo(breed) {
     const data = await getJson(`https://dog.ceo/api/breed/${breed.dogCeo}/images/random`);
-    if (data.status !== 'success' || !data.message) throw new Error('No image');
-    return { src: data.message, credit: { label: 'Photo: Dog CEO', href: 'https://dog.ceo/dog-api/' } };
+    const src = data.status === 'success' && safeUrl(data.message, ['images.dog.ceo']);
+    if (!src) throw new Error('No image');
+    return { src, credit: { label: 'Photo: Dog CEO', href: 'https://dog.ceo/dog-api/' } };
   }
 
   async function fromCatApi(breed) {
@@ -30,22 +43,24 @@
     const image = Array.isArray(data) && data[0];
     // Reject untagged/random cats so a card never shows the wrong breed
     const isBreed = image && Array.isArray(image.breeds) && image.breeds.some(b => b.id === breed.catApiId);
-    if (!isBreed || !image.url) throw new Error('No matching image');
-    return { src: image.url, credit: { label: 'Photo: TheCatAPI', href: 'https://thecatapi.com/' } };
+    const src = isBreed && safeUrl(image.url, ['cdn2.thecatapi.com']);
+    if (!src) throw new Error('No matching image');
+    return { src, credit: { label: 'Photo: TheCatAPI', href: 'https://thecatapi.com/' } };
   }
 
   // The lead image of the breed's Wikipedia article. Commons files need
   // attribution, so the author and licence are looked up for the credit.
   async function fromWikipedia(breed) {
     const data = await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(breed.wikiTitle)}`);
-    const src = data.thumbnail && data.thumbnail.source;
+    const src = data.thumbnail && safeUrl(data.thumbnail.source, ['upload.wikimedia.org']);
     if (!src) throw new Error('No image');
     const file = commonsFileName(src);
     return {
       src,
       // A larger standard-size thumbnail; the loader falls back to `src` if it fails
       srcLarge: src.replace(/\/\d+px-/, '/960px-'),
-      credit: { label: 'Photo: Wikimedia Commons', href: file ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}` : data.content_urls.desktop.page },
+      // Credit links are built here rather than taken from the API
+      credit: { label: 'Photo: Wikimedia Commons', href: file ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}` : `https://en.wikipedia.org/wiki/${encodeURIComponent(breed.wikiTitle)}` },
       creditFile: file,
     };
   }

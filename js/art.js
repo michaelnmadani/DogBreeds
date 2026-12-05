@@ -290,6 +290,7 @@
     telegram: '<path d="M20.5 4.500L3.5 11l5.5 2 2 5.5 3-4 4.5 3.500zM9 13l8-6"/>',
     facebook: '<path d="M15.5 5h-1.300a3 3 0 0 0-3 3v12.500M8 12.500h6.5" stroke-width="2.6"/>',
     x: '<path d="M5.5 5l13 14.500M18.5 5l-13 14.5" stroke-width="2.4"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.500V8a3.5 3.5 0 0 1 7 0v2.5M12 14.500v2"/>',
   };
 
   // Home screen picture: the dog and cat side by side

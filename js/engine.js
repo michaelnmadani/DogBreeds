@@ -73,12 +73,12 @@
     return species.questions.every(q => q.options.some(o => o.value === answers[q.id]));
   }
 
+  // The answers go after the #: browsers never send that part of a URL to the
+  // server, so they don't end up in the web host's access logs
   function shareUrl(baseUrl, speciesId, code) {
     const url = new URL(baseUrl);
     url.search = '';
-    url.hash = '';
-    url.searchParams.set('pet', speciesId);
-    url.searchParams.set('a', code);
+    url.hash = new URLSearchParams({ pet: speciesId, a: code }).toString();
     return url.toString();
   }
 

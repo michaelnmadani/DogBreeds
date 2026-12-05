@@ -2,32 +2,50 @@
    BREED FINDER — app.js
    Screens, navigation and rendering. Every step is a history entry,
    so the browser (and Android) back button walks back through the
-   quiz, and results live in the URL (?pet=cat&a=<code>) so they can
-   be refreshed, bookmarked and shared.
+   quiz, and results live in the URL (#pet=cat&a=<code>) so they can
+   be refreshed, bookmarked and shared. The answers sit after the #,
+   which browsers never send to the web server, so they stay out of
+   the host's logs. Finished quizzes are saved on this device only
+   (js/saved.js).
    ============================================================ */
 
 (function () {
   const Engine = window.BreedEngine;
   const Art = window.BreedArt;
   const SPECIES = window.BREED_DATA;
+  const Saved = window.BreedSaved;
   const SITE_URL = 'https://michaelnmadani.github.io/DogBreeds/';
   const SITE_LABEL = 'michaelnmadani.github.io/DogBreeds';
   const TOP = 5;
+  const SAVED_PREVIEW = 3;
 
   const $ = id => document.getElementById(id);
   const answers = { dog: {}, cat: {} };
   let current = null;
+  // Only the app's own species: a URL like #pet=__proto__ must not match Object's built-ins
+  const speciesFor = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(SPECIES, id) ? SPECIES[id] : null);
 
   // ── Navigation ──────────────────────────────────────────────────────────
   function urlFor(view) {
     const params = new URLSearchParams();
     if (view.pet) params.set('pet', view.pet);
     if (view.screen === 'results') params.set('a', view.code);
-    const qs = params.toString();
-    return qs ? `?${qs}` : location.pathname;
+    const hash = params.toString();
+    return location.pathname + (hash ? `#${hash}` : '');
+  }
+
+  // Views come from URLs (which anyone can edit) and the history: anything
+  // that isn't a valid screen goes to the home screen
+  function checkView(view) {
+    const species = view && speciesFor(view.pet);
+    if (!species) return { screen: 'home' };
+    if (view.screen === 'quiz' && Number.isInteger(view.q) && view.q >= 0 && view.q < species.questions.length) return view;
+    if (view.screen === 'results' && Engine.decodeAnswers(species, view.code)) return view;
+    return { screen: 'home' };
   }
 
   function go(view, { replace = false } = {}) {
+    view = checkView(view);
     try {
       history[replace ? 'replaceState' : 'pushState'](view, '', urlFor(view));
     } catch {
@@ -37,15 +55,15 @@
   }
 
   function viewFromUrl() {
-    const params = new URLSearchParams(location.search);
-    const species = SPECIES[params.get('pet')];
+    // Links from before the answers moved after the # used ?pet=…&a=…
+    const params = new URLSearchParams(location.hash.slice(1) || location.search);
+    const species = speciesFor(params.get('pet'));
     if (!species) return { screen: 'home' };
-    const decoded = Engine.decodeAnswers(species, params.get('a'));
-    if (decoded) return { screen: 'results', pet: species.id, code: params.get('a'), shared: true };
+    if (Engine.decodeAnswers(species, params.get('a'))) return { screen: 'results', pet: species.id, code: params.get('a'), shared: true };
     return { screen: 'quiz', pet: species.id, q: 0 };
   }
 
-  window.addEventListener('popstate', e => render(e.state || viewFromUrl()));
+  window.addEventListener('popstate', e => render(checkView(e.state || viewFromUrl())));
 
   // ── Rendering ───────────────────────────────────────────────────────────
   function showScreen(id) {
@@ -75,6 +93,7 @@
     document.title = 'Breed Finder — find your perfect dog or cat breed';
     $('dogCount').textContent = `${SPECIES.dog.breeds.length} breeds`;
     $('catCount').textContent = `${SPECIES.cat.breeds.length} breeds`;
+    renderSaved();
     showScreen('screenHome');
     focusTitle(document.querySelector('#screenHome .screen-title'));
   }
@@ -125,7 +144,12 @@
       if (index < species.questions.length - 1) {
         go({ screen: 'quiz', pet: species.id, q: index + 1 });
       } else {
-        showLoading(() => go({ screen: 'results', pet: species.id, code: Engine.encodeAnswers(species, answers[species.id]), shared: false }));
+        const code = Engine.encodeAnswers(species, answers[species.id]);
+        const saved = Saved.add(SPECIES, { pet: species.id, code });
+        showLoading(() => {
+          go({ screen: 'results', pet: species.id, code, shared: false });
+          if (saved) toast('Saved on this device');
+        });
       }
     }, 220);
   }
@@ -159,7 +183,9 @@
     $('resultsTitle').textContent = view.shared ? `Their top ${TOP} ${species.noun} breeds` : `Your top ${TOP} ${species.noun} breeds`;
     $('resultsLead').textContent = view.shared
       ? 'These breeds best matched their answers. Take the quiz to see your own matches.'
-      : 'Based on your answers, these breeds suit your lifestyle best.';
+      : view.saved && Number.isFinite(view.at)
+        ? `Your results from ${formatDate(view.at)}, saved on this device.`
+        : 'Based on your answers, these breeds suit your lifestyle best.';
     $('resultsPet').innerHTML = Art[species.id]();
     $('otherPetBtn').textContent = `Try the ${other.noun} quiz`;
     $('adoptText').textContent = species.adopt;
@@ -251,10 +277,55 @@
     img.src = candidates[0];
     container.appendChild(img);
 
-    const credit = el('a', 'photo-credit', found.credit.label, { href: found.credit.href, target: '_blank', rel: 'noopener' });
+    const credit = el('a', 'photo-credit', found.credit.label, { href: found.credit.href, target: '_blank', rel: 'noopener noreferrer' });
     container.appendChild(credit);
     if (found.creditFile) {
       window.BreedPhotos.wikimediaCredit(found.creditFile).then(label => { credit.textContent = label; }).catch(() => {});
+    }
+  }
+
+  // ── Saved results (this device only) ────────────────────────────────────
+  let showAllSaved = false;
+  function renderSaved() {
+    const entries = Saved.list(SPECIES);
+    $('saved').hidden = entries.length === 0;
+    $('savedList').replaceChildren(...(showAllSaved ? entries : entries.slice(0, SAVED_PREVIEW)).map(savedItem));
+    $('savedMore').hidden = entries.length <= SAVED_PREVIEW;
+    $('savedMore').setAttribute('aria-expanded', String(showAllSaved));
+    $('savedMore').textContent = showAllSaved ? 'Show fewer' : `Show all ${entries.length}`;
+  }
+
+  function savedItem(entry) {
+    const species = SPECIES[entry.pet];
+    const [top] = Engine.scoreBreeds(species, Engine.decodeAnswers(species, entry.code));
+    const when = formatDate(entry.at);
+    const open = el('button', 'saved-open', [
+      art('span', 'saved-art', Art[species.id]()),
+      el('span', 'saved-body', [
+        el('span', 'saved-name', top ? top.breed.name : `${capitalise(species.noun)} results`),
+        el('span', 'saved-meta', `${capitalise(species.noun)} quiz · ${when}`),
+      ]),
+      art('span', 'saved-go', Art.ui('next')),
+    ], { type: 'button' });
+    open.addEventListener('click', () => go({ screen: 'results', pet: entry.pet, code: entry.code, at: entry.at, shared: false, saved: true }));
+    const remove = el('button', 'icon-btn saved-remove', art('span', null, Art.ui('close')), { type: 'button', 'aria-label': `Remove the ${species.noun} result from ${when}` });
+    remove.addEventListener('click', () => {
+      Saved.remove(SPECIES, entry);
+      renderSaved();
+      ($('savedList').querySelector('.saved-open') || $('dogCount').closest('button')).focus();
+      toast('Removed from this device');
+    });
+    return el('li', 'saved-item', [open, remove]);
+  }
+
+  // "5 Dec, 14:03" this year, "5 Dec 2025" before that
+  function formatDate(at) {
+    const date = new Date(at);
+    const thisYear = date.getFullYear() === new Date().getFullYear();
+    try {
+      return date.toLocaleString(undefined, thisYear ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch {
+      return date.toDateString();
     }
   }
 
@@ -318,13 +389,24 @@
   });
   $('topBack').addEventListener('click', () => {
     if (current.screen === 'quiz' && current.q > 0) history.back();
-    else if (current.screen === 'results' && !current.shared) go({ screen: 'quiz', pet: current.pet, q: SPECIES[current.pet].questions.length - 1 });
+    else if (current.screen === 'results' && !current.shared && !current.saved) go({ screen: 'quiz', pet: current.pet, q: SPECIES[current.pet].questions.length - 1 });
     else go({ screen: 'home' });
   });
   $('retakeBtn').addEventListener('click', () => startQuiz(current.pet));
   $('sharedTakeQuiz').addEventListener('click', () => startQuiz(current.pet));
   $('otherPetBtn').addEventListener('click', () => startQuiz(current.pet === 'dog' ? 'cat' : 'dog'));
   $('homeBtn').addEventListener('click', () => go({ screen: 'home' }));
+  $('savedMore').addEventListener('click', () => {
+    showAllSaved = !showAllSaved;
+    renderSaved();
+  });
+  $('savedClear').addEventListener('click', () => {
+    if (!window.confirm('Remove all saved results from this device?')) return;
+    Saved.clear();
+    renderSaved();
+    $('dogCount').closest('button').focus();
+    toast('Saved results removed');
+  });
   $('shareSheet').addEventListener('click', e => {
     if (e.target === e.currentTarget) e.currentTarget.close(); // tap outside to close
   });

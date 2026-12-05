@@ -67,7 +67,7 @@ for (const [id, species] of Object.entries(SPECIES)) {
 
 test('share URL and text', () => {
   const url = engine.shareUrl('https://example.com/app/?pet=dog&a=1#x', 'cat', '012');
-  assert.equal(url, 'https://example.com/app/?pet=cat&a=012');
+  assert.equal(url, 'https://example.com/app/#pet=cat&a=012');
   const results = engine.scoreBreeds(SPECIES.cat, randomAnswers(SPECIES.cat));
   const text = engine.shareText(SPECIES.cat, results);
   assert.match(text, /^My top cat breed matches/);
@@ -90,4 +90,72 @@ test('every option icon is drawn in the icon set', () => {
     }
   }
   for (const name of art.iconNames) assert.match(art.icon(name), /^<svg [^>]*viewBox="0 0 32 32"/);
+});
+
+test('saved results: newest first, de-duplicated, capped, and damaged storage is ignored', () => {
+  const saved = require('../js/saved.js');
+  const memory = () => {
+    const data = new Map();
+    return { getItem: k => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k), data };
+  };
+  const store = memory();
+  const dogCode = '0'.repeat(SPECIES.dog.questions.length);
+  const catCode = '1'.repeat(SPECIES.cat.questions.length);
+  assert.deepEqual(saved.list(SPECIES, store), []);
+  assert.equal(saved.add(SPECIES, { pet: 'dog', code: dogCode, at: 1 }, store), true);
+  assert.equal(saved.add(SPECIES, { pet: 'cat', code: catCode, at: 2 }, store), true);
+  assert.equal(saved.add(SPECIES, { pet: 'dog', code: dogCode, at: 3 }, store), true);
+  assert.deepEqual(saved.list(SPECIES, store), [{ pet: 'dog', code: dogCode, at: 3 }, { pet: 'cat', code: catCode, at: 2 }]);
+
+  // Invalid results are never stored
+  for (const bad of [{ pet: '__proto__', code: dogCode }, { pet: 'constructor', code: dogCode }, { pet: 'dog', code: '9'.repeat(12) }, { pet: 'dog', code: '<script>' }, { pet: 'fish', code: dogCode }]) {
+    assert.equal(saved.add(SPECIES, bad, store), false, JSON.stringify(bad));
+  }
+  assert.equal(saved.list(SPECIES, store).length, 2);
+
+  // Capped at MAX
+  const codes = new Set();
+  while (codes.size < saved.MAX + 5) codes.add(engine.encodeAnswers(SPECIES.dog, randomAnswers(SPECIES.dog)));
+  let at = 10;
+  for (const code of codes) assert.equal(saved.add(SPECIES, { pet: 'dog', code, at: at++ }, store), true);
+  assert.equal(saved.list(SPECIES, store).length, saved.MAX);
+  assert.equal(saved.list(SPECIES, store)[0].at, at - 1, 'newest first');
+
+  saved.remove(SPECIES, saved.list(SPECIES, store)[0], store);
+  saved.clear(store);
+  assert.deepEqual(saved.list(SPECIES, store), []);
+  assert.equal(store.data.size, 0, 'clearing leaves nothing behind');
+
+  // Edited or corrupted storage
+  for (const raw of ['not json', '{"a":1}', 'null', '[1,"x",null,{"pet":"__proto__","code":"000000000000","at":1},{"pet":"dog","code":"000000000000","at":"soon"}]']) {
+    store.setItem(saved.KEY, raw);
+    assert.deepEqual(saved.list(SPECIES, store), [], raw);
+  }
+
+  // Storage that is missing or throws (private browsing, blocked site data)
+  const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+  assert.deepEqual(saved.list(SPECIES, broken), []);
+  assert.equal(saved.add(SPECIES, { pet: 'dog', code: dogCode }, broken), false);
+  assert.deepEqual(saved.list(SPECIES, null), []);
+  assert.equal(saved.add(SPECIES, { pet: 'dog', code: dogCode }, null), false);
+});
+
+test('the Content-Security-Policy is the same in index.html and vercel.json, and allows exactly the photo hosts', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const meta = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const vercel = JSON.parse(read('vercel.json')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
+  // frame-ancestors only works as a header, so the page's copy leaves it out
+  assert.equal(vercel, `${meta}; frame-ancestors 'none'`);
+  const directive = name => meta.split(';').map(d => d.trim().split(/\s+/)).find(d => d[0] === name).slice(1);
+  assert.deepEqual(directive('script-src'), ["'self'"]);
+  assert.deepEqual(directive('style-src'), ["'self'"]);
+
+  // Every host js/photos.js accepts images from is allowed, and nothing else
+  const photos = read('js/photos.js');
+  const imageHosts = [...photos.matchAll(/safeUrl\([^,]+, \[([^\]]+)\]\)/g)].flatMap(m => m[1].match(/'[^']+'/g).map(h => `https://${h.slice(1, -1)}`));
+  assert.deepEqual(directive('img-src').filter(s => s.startsWith('https:')).sort(), [...new Set(imageHosts)].sort());
+  const apiHosts = [...photos.matchAll(/getJson\(`(https:\/\/[^/]+)\//g)].map(m => m[1]);
+  assert.deepEqual(directive('connect-src').filter(s => s.startsWith('https:')).sort(), [...new Set(apiHosts)].sort());
 });

@@ -17,7 +17,8 @@ Find the dog or cat breeds that suit your life. Answer 12 quick questions and ge
   - copy link
   - a portrait image card for Instagram and stories
 
-  Shared links reopen the exact results, e.g. `?pet=cat&a=110120112121`, and get a link preview image.
+  Shared links reopen the exact results, e.g. `#pet=cat&a=110120112121`, and get a link preview image. Older `?pet=…&a=…` links still work.
+- **Saved results.** Each quiz you finish is saved on your device and listed on the home screen, so you can reopen it later. You can remove one result or clear them all. They are never uploaded, synced or backed up to the cloud (see [Privacy and security](#privacy-and-security)).
 - **Works like an app.** The back button steps through the quiz, results survive a refresh, there's dark mode, it works offline (PWA), and it's built for screen readers: focus moves to each new question, and automated axe-core checks pass. It hasn't yet been tested with VoiceOver or TalkBack.
 
 ## Look and artwork
@@ -49,6 +50,7 @@ The previous version was two separate copies of the same app (dogs at `/`, cats 
 | Blank strip in the header on question 1 | New top bar with back button and progress |
 | No dark mode, no app icon, no link previews | Dark mode, icon set, Open Graph image |
 | Wikimedia photos shown without the attribution their licences require | Each photo shows its author and licence |
+| Security review (December 2026) | See [Privacy and security](#privacy-and-security) |
 
 The old `/cats/` URL redirects to the cat quiz.
 
@@ -62,6 +64,7 @@ fonts/                Fredoka and Nunito (SIL Open Font License)
 js/data/dogs.js       Dog questions + breeds (traits 0–3, reasons, notes)
 js/data/cats.js       Cat questions + breeds
 js/engine.js          Scoring, allergy filter, shareable answer codes (pure, tested)
+js/saved.js           Saved results, kept in local storage on the device only
 js/photos.js          Photo lookup (dog.ceo / TheCatAPI → Wikipedia) and credits
 js/share.js           Share sheet, native share, image card
 js/app.js             Screens, history/back handling, rendering
@@ -75,6 +78,46 @@ android/, ios/        Capacitor native projects
 
 There's no build step for GitHub Pages: it serves the repo root as-is. `npm run build` copies the web app into `www/`, which is what the native apps bundle and what Vercel publishes (`vercel.json`).
 
+## Privacy and security
+
+**What the app sends, and to whom.** There's no account, no server code, no analytics, no ads, no cookies and no error reporting. The app never sends your answers or results anywhere. It makes only these requests, all plain GETs:
+
+| Request | Who receives it | What they can see |
+|---|---|---|
+| The app's own files | The web host (GitHub Pages or Vercel), or nobody in the native apps, which bundle them | Your IP address and which file was fetched, like any website |
+| Breed photos and credits | dog.ceo, TheCatAPI, Wikipedia / Wikimedia | Your IP address and the breed name being looked up |
+
+These services keep normal server logs, as any website does. The app sends them no referrer (`Referrer-Policy: no-referrer`), no answers and no identifiers. A browser test (`nothing is sent or logged anywhere…` in `tests/e2e.test.js`) goes through both quizzes, sharing and saved results. It fails if any request goes to another host, isn't a GET, has a body or contains the answers. It also checks what the web server received.
+
+**Answers stay out of server logs.** Results URLs keep the answers after the `#` (`#pet=dog&a=…`), and browsers never send that part to the server. Older `?pet=…&a=…` links still open, and the app immediately rewrites the address to the `#` form.
+
+**Saved results stay on the device.** They're kept in local storage (`js/saved.js`) and only leave the device if you share them:
+- **Android:** backups are turned off (`android:allowBackup="false"`). Data extraction rules (`res/xml/data_extraction_rules.xml`) also leave everything out of cloud backup and device-to-device transfer. CI checks on an emulator that Android has backups turned off for the app.
+- **iPhone:** at launch, the app marks the web view's storage folder (`Library/WebKit`) as excluded from iCloud and computer backups (`AppDelegate.swift`). CI checks the flag on a simulator.
+- **Web:** the data lives in the browser's storage for this site. Browsers don't sync it between devices, and clearing the site's data removes it.
+
+Saved entries are checked when read, so edited or damaged storage is ignored rather than breaking the app.
+
+**Protections in the page**
+- **Content-Security-Policy** (`index.html`, and as a header on Vercel): only the app's own scripts and styles run. Images can only come from `images.dog.ceo`, `cdn2.thecatapi.com` and `upload.wikimedia.org`, and the page can only call the three photo APIs. If you add a photo source, update the policy in `index.html` and `vercel.json`, and the allowed hosts in `js/photos.js`.
+- Photo and credit links from the APIs are used only if they're `https` addresses on those hosts. Wikimedia credit text is reduced to plain text before it's shown.
+- Addresses that aren't a valid quiz (including `#pet=__proto__`) go to the home screen.
+- External links open with `noopener noreferrer`.
+- **Vercel** also sends `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `Cross-Origin-Opener-Policy` and a restrictive `Permissions-Policy`. GitHub Pages can't set headers, so it relies on the page's own policy.
+
+**Native apps.** These are release-build defaults, and nothing in the project changes them:
+- No cleartext HTTP.
+- Web debugging and Capacitor's console logging only in debug builds.
+- The only exported component is the launcher screen.
+- The file provider can only share the results image from the app's cache.
+
+**Repository and CI**
+- The repository is public, and so is everything in it.
+- A scan of the files and the full git history found no keys, tokens or passwords. Commits use a no-reply address.
+- `CAT_API_KEY` in `js/photos.js` is empty. A key added there would be public.
+- CI runs with a read-only token and doesn't keep git credentials. Third-party actions are pinned to exact commits.
+- `npm audit` reports no known vulnerabilities. `package.json` makes the Capacitor CLI use a patched `tar`.
+
 ## Running and testing locally
 
 ```bash
@@ -82,7 +125,7 @@ npm install
 npx serve .            # or any static server, then open the printed URL
 npm test               # data + engine checks (every breed complete, allergy filter, codes)
 npx playwright install chromium
-npm run test:e2e       # browser tests: full quiz, back button, sharing, a11y (photos are mocked)
+npm run test:e2e       # browser tests: quiz, back button, sharing, saved results, CSP, network audit, a11y (photos are mocked)
 ```
 
 ### How scoring works
@@ -99,7 +142,7 @@ The iPhone and Android apps are built with [Capacitor](https://capacitorjs.com).
 
 ### Try them without building anything
 
-Every push runs the **CI** workflow (`.github/workflows/ci.yml`). It tests the web app, builds both apps, and launches each one in an emulator or simulator for a screenshot. The job fails if the app logs any JavaScript error on the device. From the workflow run's **Artifacts**:
+Every push runs the **CI** workflow (`.github/workflows/ci.yml`). It tests the web app, builds both apps, and launches each one in an emulator or simulator for a screenshot. The job fails if the app logs any JavaScript error on the device, if the iOS home screen isn't drawn (`scripts/check-screenshot.py`), or if saved results could end up in a backup. From the workflow run's **Artifacts**:
 
 - `breed-finder-android-debug-apk`: install on an Android phone. Download it on the phone, open it, and allow "Install unknown apps" when asked.
 - `breed-finder-ios-simulator-app`: runs in the Xcode iOS Simulator only. Installing on a real iPhone requires signing with an Apple Developer account (below).
@@ -124,7 +167,7 @@ After changing any web files, run `npm run sync` to copy them into both native p
 | Listing needs | Icon (512 px), feature graphic, screenshots, privacy policy URL, data-safety form | Screenshots, privacy policy URL, App Privacy answers |
 
 Notes for review:
-- **The app collects no personal data.** It makes anonymous requests to dog.ceo, TheCatAPI and Wikipedia for photos. You still need a short privacy policy page to say so.
+- **The app collects no personal data.** Saved results stay on the device and are excluded from backups. Photos come from dog.ceo, TheCatAPI and Wikipedia, which see the request like any website. You still need a short privacy policy page to say so (see [Privacy and security](#privacy-and-security)).
 - **Apple guideline 4.2 ("minimum functionality") can reject apps that are just a website in a wrapper.** This app bundles all its content, works offline, and uses the native share sheet, which helps, but there is no guarantee.
 - Store screenshots can be taken from the emulator/simulator, or from the CI screenshot artifacts.
 

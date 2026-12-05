@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Security: only this site's own scripts and styles run, and the page can
+       only talk to the photo services. Keep in step with vercel.json and the
+       hosts in js/photos.js. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://images.dog.ceo https://cdn2.thecatapi.com https://upload.wikimedia.org; connect-src 'self' https://dog.ceo https://api.thecatapi.com https://en.wikipedia.org; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <!-- Other sites (photo services, share targets) aren't told which page you came from -->
+  <meta name="referrer" content="no-referrer" />
   <title>Breed Finder — find your perfect dog or cat breed</title>
   <meta name="description" content="Answer 12 quick questions and get your top dog or cat breed matches, with honest health notes, an allergy filter and photos. Free, no sign-up." />
   <meta name="theme-color" content="#FBF5EA" media="(prefers-color-scheme: light)" />
@@ -74,6 +80,17 @@
           <span class="pet-card-go" data-ui="next"></span>
         </button>
       </div>
+
+      <!-- Previous results: kept on this device only (js/saved.js) -->
+      <section class="saved" id="saved" aria-labelledby="savedTitle" hidden>
+        <div class="saved-head">
+          <h2 class="saved-title" id="savedTitle">Your saved results</h2>
+          <button class="link-btn" type="button" id="savedClear">Clear all</button>
+        </div>
+        <ul class="saved-list" id="savedList"></ul>
+        <button class="link-btn saved-more" type="button" id="savedMore" aria-expanded="false" hidden>Show all</button>
+        <p class="saved-note"><span class="saved-note-icon" data-ui="lock"></span>Saved only on this device. Never uploaded, synced or backed up to the cloud.</p>
+      </section>
 
       <ul class="features">
         <li class="tone-dog"><span class="feature-icon" data-icon="stopwatch"></span>Takes about 2 minutes</li>
@@ -181,6 +198,7 @@
   <script src="js/data/dogs.js"></script>
   <script src="js/data/cats.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/saved.js"></script>
   <script src="js/photos.js"></script>
   <script src="js/share.js"></script>
   <script src="js/app.js"></script>

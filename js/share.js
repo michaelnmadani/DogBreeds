@@ -265,7 +265,7 @@
       a.className = 'share-item';
       a.href = t.href;
       a.target = '_blank';
-      a.rel = 'noopener';
+      a.rel = 'noopener noreferrer';
       a.append(icon(t), label(t.label));
       a.addEventListener('click', () => setTimeout(() => sheet.close(), 300));
       grid.appendChild(a);
