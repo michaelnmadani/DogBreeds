@@ -1,0 +1,27 @@
+{
+  "name": "breed-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find the dog or cat breeds that suit your life. Web app + iOS/Android (Capacitor).",
+  "scripts": {
+    "test": "node --test tests/data.test.js",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e.test.js",
+    "build": "node scripts/build-web.js",
+    "sync": "npm run build && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "axe-core": "^4.14.1",
+    "playwright": "1.56"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  }
+}

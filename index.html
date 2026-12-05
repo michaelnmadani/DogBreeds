@@ -2,95 +2,180 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dog Breed Finder</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Breed Finder — find your perfect dog or cat breed</title>
+  <meta name="description" content="Answer 12 quick questions and get your top dog or cat breed matches, with honest health notes, an allergy filter and photos. Free, no sign-up." />
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)" />
 
-  <!-- Header -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="logo">🐾 Dog Breed Finder <a class="logo-switch" href="cats/">Looking for a cat? →</a></div>
-      <div class="progress-wrapper" id="progressWrapper" aria-hidden="true">
-        <div class="progress-label">
-          <span id="progressText">Question 1 of 12</span>
-          <span id="progressPct">0%</span>
-        </div>
-        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+  <!-- Link previews when results are shared -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Breed Finder" />
+  <meta property="og:title" content="Breed Finder — find your perfect dog or cat breed" />
+  <meta property="og:description" content="12 quick questions, 100+ breeds, honest health notes. See which breeds suit your life." />
+  <meta property="og:url" content="https://michaelnmadani.github.io/DogBreeds/" />
+  <meta property="og:image" content="https://michaelnmadani.github.io/DogBreeds/icons/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body data-pet="">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="topBack" type="button" aria-label="Back" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <a class="brand" href="./" id="brandLink" aria-label="Breed Finder home">
+        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span class="brand-name">Breed Finder</span>
+      </a>
+      <div class="progress" id="progress" hidden>
+        <div class="progress-text" id="progressText" aria-hidden="true">1 / 12</div>
+        <div class="progress-track" role="progressbar" id="progressBar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <div class="progress-dots" id="progressDots"></div>
       </div>
     </div>
   </header>
 
-  <!-- Main content area -->
-  <main class="main" id="app">
+  <main id="main" class="main">
+    <!-- Home: choose a pet -->
+    <section class="screen" id="screenHome" hidden>
+      <div class="hero">
+        <div class="hero-mark" aria-hidden="true"><span>🐶</span><span>🐱</span></div>
+        <h1 class="screen-title" tabindex="-1">Find your perfect breed</h1>
+        <p class="lead">Answer 12 quick questions about your life and we'll match you with the breeds that fit — with honest health notes, photos and reasons why.</p>
+      </div>
 
-    <!-- Welcome screen -->
-    <section class="screen active" id="screenWelcome">
-      <div class="welcome-card">
-        <div class="welcome-icon">🐶</div>
-        <h1>Find Your Perfect Dog Breed</h1>
-        <p>Answer 12 quick questions about your lifestyle and we'll recommend the top 5 dog breeds that match you best — complete with photos and reasons why.</p>
-        <ul class="welcome-features">
-          <li>✔ 12 lifestyle questions</li>
-          <li>✔ Personalised top 5 results</li>
-          <li>✔ Real photos of each breed</li>
-          <li>✔ Explanation for every recommendation</li>
-        </ul>
-        <button class="btn btn-primary btn-large" id="startBtn">Let's Find Your Breed →</button>
+      <div class="pet-choices">
+        <button class="pet-card" type="button" data-pet-choice="dog">
+          <span class="pet-card-emoji" aria-hidden="true">🐶</span>
+          <span class="pet-card-body">
+            <span class="pet-card-title">Find a dog</span>
+            <span class="pet-card-meta" id="dogCount">50+ breeds</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="pet-card" type="button" data-pet-choice="cat">
+          <span class="pet-card-emoji" aria-hidden="true">🐱</span>
+          <span class="pet-card-body">
+            <span class="pet-card-title">Find a cat</span>
+            <span class="pet-card-meta" id="catCount">50+ breeds</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <ul class="features">
+        <li><span aria-hidden="true">⏱️</span> Takes about 2 minutes</li>
+        <li><span aria-hidden="true">🩺</span> Honest health &amp; care notes</li>
+        <li><span aria-hidden="true">🤧</span> Allergy &amp; low-shedding filter</li>
+        <li><span aria-hidden="true">📤</span> Share your results</li>
+      </ul>
+      <p class="fineprint">Breed traits are a guide, not a guarantee — every animal is an individual.</p>
+    </section>
+
+    <!-- Quiz -->
+    <section class="screen" id="screenQuiz" hidden>
+      <div class="question" id="question">
+        <div class="question-meta">
+          <span class="chip" id="questionCategory">Lifestyle</span>
+          <span class="question-count" id="questionCount">Question 1 of 12</span>
+        </div>
+        <h1 class="screen-title question-text" id="questionText" tabindex="-1"></h1>
+        <div class="options" id="options" role="group" aria-labelledby="questionText"></div>
       </div>
     </section>
 
-    <!-- Quiz screen -->
-    <section class="screen" id="screenQuiz">
-      <div class="quiz-container">
-        <div class="question-card" id="questionCard">
-          <div class="question-header">
-            <span class="question-number" id="questionNumber">1 / 12</span>
-            <span class="question-category" id="questionCategory">Lifestyle</span>
-          </div>
-          <h2 class="question-text" id="questionText"></h2>
-          <div class="options-grid" id="optionsGrid"></div>
-          <div class="quiz-nav">
-            <button class="btn btn-ghost" id="backBtn" disabled>← Back</button>
-          </div>
-        </div>
+    <!-- Brief "thinking" state between the last answer and the results -->
+    <section class="screen" id="screenLoading" hidden>
+      <div class="loading">
+        <div class="loading-icon" aria-hidden="true">🐾</div>
+        <h1 class="screen-title" tabindex="-1">Finding your matches…</h1>
+        <p class="muted" id="loadingText">Comparing your answers with every breed</p>
       </div>
     </section>
 
-    <!-- Loading screen -->
-    <section class="screen" id="screenLoading">
-      <div class="loading-card">
-        <div class="paw-spinner">
-          <span>🐾</span>
-        </div>
-        <h2>Finding your perfect matches…</h2>
-        <p>Analysing your answers against our breed database</p>
-        <div class="loading-bar-track">
-          <div class="loading-bar-fill" id="loadingBarFill"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Results screen -->
-    <section class="screen" id="screenResults">
-      <div class="results-container">
-        <div class="results-header">
-          <h1>Your Top 5 Dog Breeds</h1>
-          <p class="results-subtitle">Based on your answers, here are the breeds that suit your lifestyle best</p>
-        </div>
-        <div class="results-grid" id="resultsGrid"></div>
-        <div class="results-footer">
-          <button class="btn btn-outline" id="restartBtn">↩ Start Over</button>
+    <!-- Results -->
+    <section class="screen" id="screenResults" hidden>
+      <div class="results-head">
+        <p class="shared-banner" id="sharedBanner" hidden>
+          Someone shared their matches with you.
+          <button class="link-btn" type="button" id="sharedTakeQuiz">Take the quiz to find yours →</button>
+        </p>
+        <h1 class="screen-title" id="resultsTitle" tabindex="-1">Your top 5 breeds</h1>
+        <p class="lead" id="resultsLead">Based on your answers, these breeds suit your lifestyle best.</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="shareBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
+            Share results
+          </button>
+          <button class="btn btn-secondary" type="button" id="retakeBtn">Retake quiz</button>
         </div>
       </div>
-    </section>
 
+      <aside class="callout callout-allergy" id="allergyCallout" hidden>
+        <div class="callout-icon" aria-hidden="true">🤧</div>
+        <div>
+          <strong id="allergyTitle"></strong>
+          <span id="allergyIntro"></span>
+          <details class="callout-details">
+            <summary>Before you commit</summary>
+            <ul class="callout-list" id="allergyTips"></ul>
+          </details>
+        </div>
+      </aside>
+
+      <ol class="results" id="results"></ol>
+      <button class="btn btn-secondary btn-block" type="button" id="moreBtn" aria-expanded="false">Show 5 more matches</button>
+      <ol class="results" id="moreResults" start="6" hidden></ol>
+
+      <aside class="callout callout-adopt">
+        <div class="callout-icon" aria-hidden="true">🏠</div>
+        <div><strong>Consider adopting, too.</strong> <span id="adoptText"></span></div>
+      </aside>
+
+      <div class="actions actions-footer">
+        <button class="btn btn-primary" type="button" id="shareBtn2">Share results</button>
+        <button class="btn btn-secondary" type="button" id="otherPetBtn">Try the cat quiz</button>
+        <button class="btn btn-ghost" type="button" id="homeBtn">Start over</button>
+      </div>
+    </section>
   </main>
 
-  <script src="app.js"></script>
+  <!-- Share sheet -->
+  <dialog class="sheet" id="shareSheet" aria-labelledby="shareTitle">
+    <form method="dialog" class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="shareTitle">Share your results</h2>
+        <button class="icon-btn" value="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <pre class="share-preview" id="sharePreview"></pre>
+      <button class="btn btn-primary btn-block" type="button" id="nativeShareBtn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
+        Share via…
+      </button>
+      <div class="share-grid" id="shareGrid"></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <script src="js/data/dogs.js"></script>
+  <script src="js/data/cats.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
