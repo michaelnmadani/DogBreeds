@@ -14,8 +14,9 @@
   const Art = window.BreedArt;
   const SPECIES = window.BREED_DATA;
   const Saved = window.BreedSaved;
-  const SITE_URL = 'https://michaelnmadani.github.io/DogBreeds/';
-  const SITE_LABEL = 'michaelnmadani.github.io/DogBreeds';
+  // The public site (Vercel). The native apps share links to it.
+  const SITE_URL = 'https://dog-breeds-omega.vercel.app/';
+  const SITE_LABEL = 'dog-breeds-omega.vercel.app';
   const TOP = 5;
   const SAVED_PREVIEW = 3;
 

@@ -278,7 +278,7 @@ test('inside the native app, sharing goes through the Capacitor Share and Filesy
   const [plugin, method, opts] = (await page.evaluate(() => window.__calls))[0];
   assert.equal(plugin, 'Share');
   assert.equal(method, 'share');
-  assert.equal(opts.url, `https://michaelnmadani.github.io/DogBreeds/#pet=dog&a=${'1'.repeat(DOG.questions.length)}`, 'app shares the public site URL');
+  assert.equal(opts.url, `https://dog-breeds-omega.vercel.app/#pet=dog&a=${'1'.repeat(DOG.questions.length)}`, 'app shares the public site URL');
   assert.match(opts.text, /My top dog breed matches/);
 
   await page.click('#shareBtn');

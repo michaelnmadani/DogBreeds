@@ -2,7 +2,7 @@
 
 Find the dog or cat breeds that suit your life. Answer 12 quick questions and get your top matches, with photos, the reasons each breed fits, honest health notes, an allergy / low-shedding filter, and a one-tap way to share your results.
 
-- **Web app:** https://michaelnmadani.github.io/DogBreeds/ (installable on iPhone and Android: *Share → Add to Home Screen* / *Install app*)
+- **Web app:** https://dog-breeds-omega.vercel.app/ (installable on iPhone and Android: *Share → Add to Home Screen* / *Install app*). GitHub Pages also serves it at https://michaelnmadani.github.io/DogBreeds/, but only while the repository is public on GitHub's free plan.
 - **iPhone and Android apps:** native projects in `ios/` and `android/`, built by CI (see [Mobile apps](#mobile-apps))
 - **Breeds:** 51 dogs and 57 cats
 
@@ -76,7 +76,7 @@ scripts/              Build for the native apps; renderer for icons, splash scre
 android/, ios/        Capacitor native projects
 ```
 
-There's no build step for GitHub Pages: it serves the repo root as-is. `npm run build` copies the web app into `www/`, which is what the native apps bundle and what Vercel publishes (`vercel.json`).
+Vercel is the main site: it runs `npm run build`, which copies the web app into `www/`, and publishes that (`vercel.json`). The native apps bundle the same `www/` and share links to the Vercel site. GitHub Pages, while enabled, serves the repo root as-is with no build step.
 
 ## Privacy and security
 
